@@ -56,3 +56,7 @@ CREATE OR REPLACE VIEW `view_officers` AS
         JOIN `badges` ON ((`badges`.`badge_number` = `badge_to_role`.`badge_number`)))
         JOIN `roles` ON ((`roles`.`role_id` = `badge_to_role`.`role`)))
         JOIN `clubs` ON ((`clubs`.`club_id` = `badge_to_role`.`club`)));
+
+-- for #271   2026-11-28
+ALTER TABLE `BadgeDB`.`params` 
+DROP COLUMN `usps_api`;

@@ -43,7 +43,7 @@
 			var message;
 
 			if (enteredZip && suggestedZip && enteredZip === suggestedZip) {
-				message = 'ZIP matches on the first five digits. ';
+				message = 'ZIP matches. ';
 				message += response.verdict && response.verdict.addressComplete
 					? 'Address appears complete: '
 					: "Google's address suggestion: ";

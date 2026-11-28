@@ -695,7 +695,6 @@ CREATE TABLE `params` (
   `log_rotate` int DEFAULT NULL,
   `check_ip` varchar(45) DEFAULT NULL,
   `check_ip_name` varchar(45) DEFAULT NULL,
-  `usps_api` varchar(45) DEFAULT NULL,
   `guest_sku` int DEFAULT NULL,
   `guest_total` int DEFAULT NULL,
   `sku_student` varchar(15) DEFAULT NULL,
