@@ -72,7 +72,7 @@ class RsoRptController extends AdminController {
 		}
 		$model =  (new RsoReports)->find()->where(['closed'=>0])->orderBy(['date_open'=>SORT_DESC])->one();
 
-		if((!$model) && (array_intersect([3,6],$_SESSION['privilege']))) {
+		if((!$model) && (yii::$app->controller->hasPermission('rso-rpt/openreport'))) {
 			$model = new RsoReports;
 			$model->date_open = $this->getNowTime();
 			$model->remarks=$this->AddRemarks($model,'Opened By '.$_SESSION['user']);
@@ -82,7 +82,7 @@ class RsoRptController extends AdminController {
 		} elseif (!$model) {
 			Yii::$app->getSession()->setFlash('error', "RSOs Must Open Report");
 			return $this->redirect('index');
-		} elseif (array_intersect([1,3,6],$_SESSION['privilege'])) {
+		} elseif (yii::$app->controller->hasPermission('rso-rpt/current')) {
 			return $this->render('current', [ 'model' => $model, ]);
 		} else {
 			Yii::$app->getSession()->setFlash('error', "RSOs Only");
@@ -91,7 +91,7 @@ class RsoRptController extends AdminController {
 	}
 
 	public static function OpenReport($from=false) {
-		if(array_intersect([3,6],$_SESSION['privilege'])) {
+		if(yii::$app->controller->hasPermission('rso-rpt/openreport')) {
 			$model =  (new RsoReports)->find()->where(['closed'=>0])->orderBy(['date_open'=>SORT_DESC])->one();
 			if(!$model) {
 				$model = new RsoReports;

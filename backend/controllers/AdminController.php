@@ -53,7 +53,7 @@ class AdminController extends \yii\web\Controller {
 		'Params' => ['params/discount','params/membershipstatus'],
 		'Privileges' => ['privileges/index','privileges/view'],
 		'Report' => ['reports/index','reports/active-badges','reports/cio-report','reports/guest-report','reports/events-report'],
-		'Rso Report'=>['rso-rpt/close_mod','rso-rpt/index','rso-rpt/print-todays-events','rso-rpt/remarks','rso-rpt/settings','rso-rpt/sticker','rso-rpt/view','sticker/add','sticker/move','rso-rpt/sticker-update'],
+		'Rso Report'=>['rso-rpt/current','rso-rpt/close_mod','rso-rpt/index','rso-rpt/print-todays-events','rso-rpt/remarks','rso-rpt/settings','rso-rpt/sticker','rso-rpt/view','sticker/add','sticker/move','rso-rpt/sticker-update'],
 		'Rules'=> ['rules/index','rules/create','rules/update','rules/view'],
 		'sales' => ['sales/all','sales/create','sales/delete-sale','sales/index','sales/stock','sales/summary','sales/report','sales/update'],
 		'Site' => ['site/admin-menu'],
@@ -95,7 +95,7 @@ class AdminController extends \yii\web\Controller {
 		'Events' => ['events/approve','events/index','events/reg','events/return','events/remove-att','events/view'],
 		'Membership Type'=>['membership-type/ajaxmoney-convert'],
 		'Guest' => ['guest/all','guest/update'],
-		'Rso Report'=>['rso-rpt/current','rso-rpt/close_mod','rso-rpt/index','rso-rpt/print-todays-events','rso-rpt/sticker','rso-rpt/update','rso-rpt/view'],
+		'Rso Report'=>['rso-rpt/current','rso-rpt/close_mod','rso-rpt/index','rso-rpt/openreport','rso-rpt/print-todays-events','rso-rpt/sticker','rso-rpt/update','rso-rpt/view'],
 		'sales' => ['sales/all','sales/index','sales/stock'],
 		'violations' => ['violations/all','violations/create','violations/report','violations/update'],
 	];
@@ -107,7 +107,7 @@ class AdminController extends \yii\web\Controller {
 		'Events' => ['events/approve','events/index','events/reg','events/return','events/view'],
 		'Membership Type'=>['membership-type/ajaxmoney-convert'],
 		'Guest' => ['guest/all','guest/update'],
-		'Rso Report'=>['rso-rpt/current','rso-rpt/index','rso-rpt/print-todays-events','rso-rpt/sticker','rso-rpt/view'],
+		'Rso Report'=>['rso-rpt/current','rso-rpt/index','rso-rpt/openreport','rso-rpt/print-todays-events','rso-rpt/sticker','rso-rpt/view'],
 		'sales' => ['sales/all','sales/index','sales/stock'],
 		'violations' => ['violations/all','violations/create','violations/update'],
 	];
@@ -164,7 +164,7 @@ class AdminController extends \yii\web\Controller {
 	];
 
 	public $eventDirector = [
-		'Events' => ['events/add-att','events/index','events/view'],
+		'Events' => ['events/add-att','events/index','events/reg','events/view'],
 	];
 
 	public $AllPermission = [
