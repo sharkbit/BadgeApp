@@ -25,7 +25,7 @@ if(array_intersect([8,9],json_decode($model->privilege))) { $need_cal=true; } el
 	<?= $form->field($model, 'badge_number')->textInput(['maxlength' => true]) ?>
 
 <?php if(array_intersect([1,2],$_SESSION['privilege'])) {
-		echo $form->field($model, 'privilege')->dropDownList($model->getPrivList(json_decode($model->privilege)), ['value'=>json_decode($model->privilege),'id'=>'privilege','multiple'=>true, 'size'=>false]).PHP_EOL;
+		echo $form->field($model, 'privilege')->dropDownList((new backend\models\Privileges)::getPrivList(false), ['value'=>json_decode($model->privilege),'id'=>'privilege','multiple'=>true, 'size'=>false]).PHP_EOL;
 	} else {
 		echo "<b>Privilege: </b> ".$model->getPrivilege_Names($model->privilege)."\n<br/><br/>";
 	} ?>

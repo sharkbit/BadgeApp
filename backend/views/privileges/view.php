@@ -24,18 +24,30 @@ $this->params['breadcrumbs'][] = $this->title;
 
 	<div class="row" >
 
-	<div class="col-xs-6 col-sm-4 col-md-2">
+	<div class="col-xs-3 col-sm-3 col-md-2">
 		<?= $form->field($model, 'priv_sort')->textInput(['maxlength' => true,'readonly'=>true]) ?>
 	</div>
-	<div class="col-xs-12 col-sm-6 col-md-4">
+	<div class="col-xs-9 col-sm-6 col-md-4">
 		<?= $form->field($model, 'privilege')->textInput(['maxlength' => true,'readonly'=>true]) ?>
 	</div>
-	<div class="col-xs-6 col-sm-4 col-md-2">
+	<div class="col-xs-6 col-sm-3 col-md-1">
 		<?= $form->field($model, 'timeout')->textInput(['maxlength' => true,'readonly'=>true]) ?>
 	</div>
-	<div class="col-xs-6 col-sm-4 col-md-2">
+	<div class="col-xs-6 col-sm-3 col-md-1">
 		<?= $form->field($model, 'restricted')->textInput([
 			'value' => $model->restricted ? 'Yes' : 'No',
+			'readonly' => true,
+		]) ?>
+	</div>
+	<div class="col-xs-6 col-sm-3 col-md-1">
+		<?= $form->field($model, 'up_is_default')->textInput([
+			'value' => $model->up_is_default ? 'Yes' : 'No',
+			'readonly' => true,
+		]) ?>
+	</div>
+	<div class="col-xs-6 col-sm-3 col-md-1">
+		<?= $form->field($model, 'up_is_active')->textInput([
+			'value' => $model->up_is_active ? 'Yes' : 'No',
 			'readonly' => true,
 		]) ?>
 	</div>

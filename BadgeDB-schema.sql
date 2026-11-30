@@ -909,6 +909,8 @@ CREATE TABLE `user_privileges` (
   `priv_sort` int NOT NULL,
   `timeout` int NOT NULL,
   `restricted` int DEFAULT '0',
+  `up_is_default` INT NULL DEFAULT 0,
+  `up_is_active` INT NULL DEFAULT 1,
   PRIMARY KEY (`id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=0 DEFAULT CHARSET=latin1;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -1271,7 +1273,22 @@ INSERT INTO `rule_list` VALUES (1,'IA02',3,'Never allow the gun to point at anyt
 /*!40000 ALTER TABLE `rule_list` ENABLE KEYS */;
 
 /*!40000 ALTER TABLE `user_privileges` DISABLE KEYS */;
-INSERT INTO `user_privileges` VALUES (1,'Root',1,60,1),(2,'Admin',20,30,1),(3,'RSO',40,20,0),(4,'View',65,15,0),(5,'Member',80,6,0),(6,'RSO Lead',30,20,0),(7,'Work Credits',60,15,0),(8,'CIO',64,5,0),(9,'Calendar Coordinator',50,10,0),(10,'Cashier',45,15,0),(11,'Chairmen',81,10,0),(12,'RSO Action',41,5,0),(13,'Admin View Only',22,30,1),(14,'Remote Access',99,5,1),(15,'Shooting Bay',82,10,0);
+INSERT INTO `user_privileges` VALUES 
+	(1,'Root',1,60,1,0,1),
+	(2,'Admin',20,30,1,0,1),
+	(3,'RSO',40,20,0,0,1),
+	(4,'View',65,15,0,0,1),
+	(5,'Member',80,6,0,1,1),
+	(6,'RSO Lead',30,20,0,0,1),
+	(7,'Work Credits',60,15,0,0,1),
+	(8,'CIO',64,5,0,0,0),
+	(9,'Calendar Coordinator',50,10,0,0,0),
+	(10,'Cashier',45,15,0,0,1),
+	(11,'Chairmen',81,10,0,0,1),
+	(12,'RSO Action',41,5,0,0,1),
+	(13,'Admin View Only',22,30,1,0,1),
+	(14,'Remote Access',99,5,1,0,1),
+	(15,'Shooting Bay',82,10,0,0,1);
 /*!40000 ALTER TABLE `user_privileges` ENABLE KEYS */;
 
 /*!40000 ALTER TABLE `params` DISABLE KEYS */;

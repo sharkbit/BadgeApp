@@ -67,6 +67,16 @@ class PrivilegesController extends AdminController {
 		$model = $this->findModel($id);
 
 		if ($model->load(Yii::$app->request->post())) {
+			if (($model->up_is_default==1) && ($model->up_is_active==0)) {
+				Yii::$app->getSession()->setFlash('error', "Default Privilege can not be Inactive.");
+				$model->up_is_active=1;
+				return $this->render('update', [
+					'model' => $model,
+				]);
+			}
+			if ($model->up_is_default==1) {
+				Privileges::updateAll(['up_is_default' => 0], []);
+			}
 			 if($model->save()) {
 				Yii::$app->getSession()->setFlash('success', 'Privilege has been updated.');
 			 ;}

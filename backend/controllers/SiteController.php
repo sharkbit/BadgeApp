@@ -9,16 +9,17 @@ use yii\widgets\ActiveForm;
 use common\models\LoginForm;
 use common\models\User;
 use backend\controllers\AdminController;
-use backend\models\BadgeSubscriptions;
 use backend\models\Badges;
 use backend\models\BadgesSm;
+use backend\models\BadgeSubscriptions;
 use backend\models\clubs;
 use backend\models\Guest;
+use backend\models\InitialAdminForm;
 use backend\models\LoginAccess;
 use backend\models\MembershipStatus;
-use backend\models\InitialAdminForm;
 use backend\models\Officers;
 use backend\models\Params;
+use backend\models\Privileges;
 
 /**
  * Site controller
@@ -87,6 +88,7 @@ class LoginMemberForm extends \yii\db\ActiveRecord {
 			if($badgeArray){
 				// Is Badge Suspended - Revoked - Retired
 				$CanLogin = (new MembershipStatus)->getCanLogin();
+				$defaultID = (new Privileges)::getDefaultId();
 				if ( !in_array($badgeArray->status,$CanLogin) ) {
 					$MemStatus = (new MembershipStatus)->GetMemStatus($badgeArray->status);
 					Yii::$app->getSession()->setFlash('error', 'Badge '.$MemStatus.', Please See Staff.',false);
@@ -109,6 +111,7 @@ class LoginMemberForm extends \yii\db\ActiveRecord {
 					if(strtotime($compnow) <= strtotime(date('Y').'-01-31')) { $badge_year++; }
 					if (isset($badge_year) && ((int)$badge_year < date('Y'))) {
 						if(array_intersect([3,6],$_SESSION['privilege'])) { // do nothing
+							Yii::$app->getSession()->setFlash('warning', 'Badge needs to be Renewed! Please See Staff.',false);
 						} else {
 							unset($_SESSION);
 							yii::$app->controller->createLog(true, 'Site_Login Expired 120:',$badgeArray->badge_number.' - '.$badge_year);
@@ -124,7 +127,7 @@ class LoginMemberForm extends \yii\db\ActiveRecord {
 						return false;
 					}
 
-					$_SESSION['privilege'] = [5];
+					$_SESSION['privilege'] = array($defaultID);
 					$_SESSION['login_username'] = 'club.'.$roleName;
 					Yii::$app->controller->setSessionTimeout();
 					$compnow = date("Y-m-d",strtotime($this->getNowTime()));
@@ -154,7 +157,7 @@ class LoginMemberForm extends \yii\db\ActiveRecord {
 						Yii::$app->getSession()->setFlash('warning', 'Badge needs to be Renewed! Please See Staff.',false);
 						return false;
 					}
-					$_SESSION['privilege']=array(5);
+					$_SESSION['privilege'] = array($defaultID);
 					Yii::$app->controller->setSessionTimeout();
 					$rtn = User::findIdentity(0);
 					if($rtn) {
@@ -321,7 +324,8 @@ class SiteController extends AdminController {
 	}
 
 	public function actionLogout($url=false) {
-		if (in_array(5, $_SESSION['privilege'])) {$ReDir=false;} else {$ReDir=true;}
+		$defaultID = (new Privileges)::getDefaultId();
+		if (in_array($defaultID, $_SESSION['privilege'])) {$ReDir=false;} else {$ReDir=true;}
 		unset($_SESSION['login_username']);
 		Yii::$app->user->logout();
 		if (($url) && ($ReDir)) {
@@ -364,7 +368,8 @@ class SiteController extends AdminController {
 					$badgeArray = Badges::find()->where(['badge_number'=>$model->badge_number])->one();
 					$_SESSION["badge_number"] = $badgeArray->badge_number;
 					$_SESSION["user"] = $badgeArray->first_name.' '.$badgeArray->last_name;
-					$_SESSION['privilege']=array(5);
+					$defaultID = (new Privileges)::getDefaultId();
+					$_SESSION['privilege'] = array($defaultID);
 					$this->setSessionTimeout();
 					Yii::$app->user->login(User::findIdentity(0), 0);
 					$this->createLog($this->getNowTime(), $_SESSION['user'], "Self-Registered new Badge','".$model->badge_number);

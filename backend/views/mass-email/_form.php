@@ -51,7 +51,7 @@ $form = ActiveForm::begin(['id'=>'email']); ?>
 		<?=$form->field($model, 'mass_to_co')->dropDownList((new Roles)->getRoles(), ['value'=>$model->mass_to_co,'prompt'=>'select','id'=>'mass_to_co','multiple'=>true, 'size'=>false]).PHP_EOL; ?>
 	</div>
 	<div class="col-xs-12 col-sm-6" id="to_usr" >
-		<?=$form->field($model, 'mass_to_users')->dropDownList((new User)->getPrivList(), ['value'=>$model->mass_to_users,'prompt'=>'select','id'=>'mass_to_users','multiple'=>true, 'size'=>false]).PHP_EOL; ?>
+		<?=$form->field($model, 'mass_to_users')->dropDownList((new backend\models\Privileges)::getPrivList(), ['value'=>$model->mass_to_users,'prompt'=>'select','id'=>'mass_to_users','multiple'=>true, 'size'=>false]).PHP_EOL; ?>
 	</div>
 	<div class="col-xs-12 col-sm-6" id="to_email_addr" >
 		<?= $form->field($model, 'to_email')->textInput(['placeholder'=>'one@email.com; two@emails.com'])->label('To Email(s):  seperated by ;') ?>

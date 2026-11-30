@@ -82,28 +82,4 @@ class User extends \yii\db\ActiveRecord {
 		return rtrim ($found,", ");
 	}
 
-	public function getPriv($level) {
-		$sql = "SELECT privilege FROM user_privileges WHERE id=".$level;
-		$command = Yii::$app->db->createCommand($sql);
-		$privArray= $command->queryAll();
-		return $privArray[0]['privilege'];
-	}
-
-    public function getPrivList($limit=null) {
-		if (in_array(1, json_decode(yii::$app->user->identity->privilege))) { $where =''; }
-		elseif($limit=='usr_filter') { $where =' where id >=2 '; }
-		elseif(is_array($limit)) {
-			$where='';
-			foreach ($limit as $id) { $where .= " OR id=".$id; }
-			$where =' WHERE restricted=0 '.$where;
-		}
-		else {
-			//if ($limit) { $where =' where id >2 '; }
-			//else { $where =' where id >=2 '; }
-			$where =' where restricted=0 ';
-		}
-		$sql = "SELECT id,privilege FROM user_privileges $where order by priv_sort ASC";
-		$privArray= Yii::$app->db->createCommand($sql)->queryAll();
-        return ArrayHelper::map($privArray,'id','privilege');
-    }
 }

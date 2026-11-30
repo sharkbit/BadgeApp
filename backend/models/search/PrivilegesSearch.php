@@ -16,7 +16,7 @@ class PrivilegesSearch extends Privileges {
      */
     public function rules() {
         return [
-            [['priv_sort','timeout'], 'integer'],
+            [['priv_sort','timeout','restricted','up_is_active','up_is_default'], 'integer'],
             [['privilege'], 'safe'],
         ];
     }
@@ -58,13 +58,12 @@ class PrivilegesSearch extends Privileges {
         }
 
         // grid filtering conditions
-        $query->andFilterWhere([
-            'id' => $this->id,
-			'priv_sort' => $this->priv_sort,
-			'timeout'=>$this->timeout
-        ]);
-
-        $query->andFilterWhere(['like', 'privilege', $this->privilege]);
+		if(!empty($this->priv_sort)) { $query->andFilterWhere(['priv_sort'=>$this->priv_sort]); }
+		if(!empty($this->privilege)) { $query->andFilterWhere(['like', 'privilege', $this->privilege]); }
+		if(!empty($this->timeout)) { $query->andFilterWhere(['timeout'=>$this->timeout]); }
+		if(!empty($this->restricted)) { $query->andFilterWhere(['restricted'=>$this->restricted]); }
+		if(!empty($this->up_is_active)) { $query->andFilterWhere(['up_is_active'=>$this->up_is_active]); }
+		if(!empty($this->up_is_default)) { $query->andFilterWhere(['up_is_default'=>$this->up_is_default]); }
 
         return $dataProvider;
     }

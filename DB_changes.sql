@@ -60,3 +60,8 @@ CREATE OR REPLACE VIEW `view_officers` AS
 -- for #271   2026-11-28
 ALTER TABLE `BadgeDB`.`params` 
 DROP COLUMN `usps_api`;
+
+-- for # ?? 
+ALTER TABLE `BadgeDB`.`user_privileges` 
+ADD COLUMN `up_is_default` INT NULL DEFAULT 0 AFTER `restricted`,
+ADD COLUMN `up_is_active` INT NULL DEFAULT 1 AFTER `up_is_default`;

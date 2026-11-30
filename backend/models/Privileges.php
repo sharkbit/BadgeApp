@@ -25,7 +25,7 @@ class Privileges extends \yii\db\ActiveRecord {
         return [
             [['privilege', 'priv_sort','timeout'], 'required'],
             [['privilege'], 'string'],
-			[['priv_sort','restricted'], 'integer'],
+			[['priv_sort','restricted','up_is_active','up_is_default'], 'integer'],
             [['timeout'], 'integer', 'min'=>2, 'max' => 60],
         ];
     }
@@ -40,22 +40,32 @@ class Privileges extends \yii\db\ActiveRecord {
             'priv_sort' => 'Sort Order',
             'timeout' => 'Time-out',
             'privilege' => 'User Privilege',
+			'up_is_active' => 'Is Active',
+			'up_is_default' => 'Is Default',
         ];
     }
 
-	public function getPriv($level) {
-		$sql = "SELECT privilege FROM user_privileges WHERE id=".$level;
-		$command = Yii::$app->db->createCommand($sql);
-		$privArray= $command->queryAll();
-		return $privArray[0]['privilege'];
+	public static function getDefaultId() {
+		return (int) self::find()
+			->select(['id'])
+			->where(['up_is_default' => 1])
+			->scalar();
 	}
 
-    public function getPrivList($limit=null) {
-		if ($limit) { $where =' where id >2 '; } else { $where =''; }
-		
-		$sql = "SELECT id,privilege FROM user_privileges $where order by priv_sort ASC";
-		$command = Yii::$app->db->createCommand($sql);
-		$privArray= $command->queryAll();
+    public static function getPrivList($restrict=false,$only_active=true) {
+		$query = self::find()
+			->select(['id', 'privilege'])
+			->orderBy(['priv_sort' => SORT_ASC]);
+			
+		if ($restrict) {
+			$query->andWhere(['restricted' => 0]);
+		}
+		if ($only_active) {
+			$query->andWhere(['up_is_active' => 1]);
+		}
+
+		//yii::$app->controller->createLog(true, 'trex_sssqll', var_export($query->createCommand()->getRawSql(),true));
+		$privArray = $query->all();
         return ArrayHelper::map($privArray,'id','privilege');
     }
 }

@@ -37,7 +37,7 @@ $randStr = generateRandomString();
 		</div>
 		<div class="col-xs-8 col-sm-9 col-md-5">
 			<?php if (in_array(1, json_decode(yii::$app->user->identity->privilege))) { $limit=false; } else { $limit=true; }
-			echo $form->field($model, 'privilege')->dropDownList((new User)->getPrivList($limit),['id'=>'privilege', 'multiple'=>true, 'size'=>false]).PHP_EOL; ?>
+			echo $form->field($model, 'privilege')->dropDownList((new backend\models\Privileges)::getPrivList($limit),['id'=>'privilege', 'multiple'=>true, 'size'=>false]).PHP_EOL; ?>
 		</div>
 		<div class="col-xs-12 col-sm-6 col-md-2" id="remote_name" style="display: none;" >
 			<?= $form->field($model, 'r_user')->textInput(['maxlength' => true]) ?>
