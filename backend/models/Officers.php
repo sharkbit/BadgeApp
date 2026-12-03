@@ -13,6 +13,7 @@ class Officers extends \yii\db\ActiveRecord {
      * @inheritdoc
      */
 	public $pagesize;
+	public $badge_year;
 
     public static function tableName() {
         return 'view_officers';

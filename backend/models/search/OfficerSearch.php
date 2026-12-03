@@ -5,6 +5,7 @@ namespace backend\models\search;
 use Yii;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
+use yii\db\Expression;
 use backend\models\Officers;
 
 /**
@@ -25,7 +26,12 @@ class OfficerSearch extends Officers {
 	}
 
 	public function search($params) {
-		$query = Officers::find();
+		$query = Officers::find()->select([
+			'view_officers.*',
+			'badge_year' => new Expression(
+				'(SELECT badge_year FROM bn_to_by WHERE bn_to_by.badge_number = view_officers.badge_number LIMIT 1)'
+			),
+		]);
 
 		// add conditions that should always apply here
 
@@ -53,7 +59,7 @@ class OfficerSearch extends Officers {
 		}
 
         // grid filtering conditions
-		if(isset($this->badge_number)) { $query->andFilterWhere(['badge_number' => $this->badge_number]); }
+		if(isset($this->badge_number)) { $query->andFilterWhere(['view_officers.badge_number' => $this->badge_number]); }
 		if(isset($this->full_name)) { $query->andFilterWhere(['like', 'full_name', $this->full_name]); }
 		if(isset($this->club)) { $query->andFilterWhere(['club' => $this->club]); }
 		if(isset($this->role)) { $query->andFilterWhere(['role' => $this->role]); }

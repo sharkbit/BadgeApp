@@ -71,6 +71,10 @@ class User extends \yii\db\ActiveRecord {
 		return $this->hasMany(Privileges::className(),['id'=>'privilege']);
 	}
 
+	public function getBadgeToYear() {
+		return $this->hasOne(BadgeToYear::className(), ['badge_number' => 'badge_number']);
+	}
+
 	public function getPrivilege_Names($levels) {
 		if(!is_array($levels)) {$levels = json_decode($levels); }
 		$privs = (new Privileges)->find()->all();

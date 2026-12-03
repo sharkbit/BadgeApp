@@ -74,6 +74,12 @@ $dataProvider->pagination = ['pageSize' => $pagesize];
 			}
 		],
 		[
+			'header' => 'Badge Year',
+			'value' => function($model) {
+				return $model->badgeToYear ? $model->badgeToYear->badge_year : null;
+			},
+		],
+		[
 			'header' => 'Actions',
 			'class' => 'yii\grid\ActionColumn',
 			'template'=>'{view} {update} {delete} {reset}',

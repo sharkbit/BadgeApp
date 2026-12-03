@@ -54,6 +54,12 @@ $dataProvider->pagination = ['pageSize' => $pagesize];
 						}
 					}
 				],
+				[
+					'header' => 'Badge Year',
+					'value' => function($data) {
+						return $data->badge_year;
+					},
+				],
 				'full_name',
 				[	'attribute' => 'role_name',
 					'filter' => \yii\helpers\Html::activeDropDownList($searchModel, 'role',(new Roles)->getRoles(),['class'=>'form-control','prompt' => 'All']),

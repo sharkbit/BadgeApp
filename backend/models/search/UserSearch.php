@@ -37,7 +37,7 @@ class UserSearch extends User {
 	 * @return ActiveDataProvider
 	 */
 	public function search($params) {
-		$query = User::find();
+		$query = User::find()->joinWith('badgeToYear');
 		//->joinWith(['privileges']);
 
 		// add conditions that should always apply here
@@ -68,7 +68,7 @@ class UserSearch extends User {
 		if(!empty($this->updated_at))	{ $query->andFilterWhere(['updated_at' => $this->updated_at]); }
 		if(!empty($this->username))		{ $query->andFilterWhere(['like', 'username', $this->username]); }
 		if(!empty($this->email)) 		{ $query->andFilterWhere(['like', 'email', $this->email]); }
-		if(!empty($this->badge_number))	{ $query->andFilterWhere(['like', 'badge_number', $this->badge_number]); }
+		if(!empty($this->badge_number))	{ $query->andFilterWhere(['like', 'user.badge_number', $this->badge_number]); }
 		if(!empty($this->full_name))		{ $query->andFilterWhere(['like', 'full_name', $this->full_name]); }
 		if(!empty($this->privilege))		{ $query->andWhere("JSON_CONTAINS(privilege,'".$this->privilege."')"); }
 		if(!empty($this->password_hash))	{ $query->andFilterWhere(['like', 'password_hash', $this->password_hash]); }
