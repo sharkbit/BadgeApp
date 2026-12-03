@@ -4,6 +4,7 @@ use yii\helpers\Html;
 use kartik\export\ExportMenu;
 use yii\grid\GridView;
 use yii\widgets\Pjax;
+use kartik\daterange\DateRangePicker;
 
 use kartik\widgets\ActiveForm;
 use backend\models\clubs;
@@ -68,6 +69,7 @@ $eventAttendee = new Event_Att();
 		$gridColumns = [
 			[	'attribute'=>'event_date',
 				'headerOptions' => ['style' => 'width:10%'],
+				'filter' => false,
 				'format'=>'raw',
 				'value'=>function($model) {
 					if ($model->event_date == date('Y-m-d',strtotime(yii::$app->controller->getNowTime()))) {
@@ -212,6 +214,18 @@ $eventAttendee = new Event_Att();
 <?php } ?>
 		<div class="col-xs-6 col-sm-2 col-md-2 col-lg-1 col-xl-1">
 			<?= $form->field($searchModel, 'pagesize')->dropDownlist([ 20 => 20, 50 => 50, 100 => 100, 200=>200 ],['value'=>$pagesize ,'id' => 'pagesize'])->label('Page size: ') ?>
+		</div>
+
+		<div class="col-xs-12 col-sm-3">
+			<?= $form->field($searchModel, 'event_date', [
+				'options' => ['class' => 'drp-container form-group'],
+			])->widget(DateRangePicker::classname(), [
+				'convertFormat' => true,
+				'pluginOptions' => [
+					'opens' => 'left',
+					'locale' => ['format' => 'Y-m-d', 'separator' => ' - '],
+				],
+			])->label('Event Date') ?>
 		</div>
 
 		<div class="btn btn-group pull-right">

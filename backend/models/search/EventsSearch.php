@@ -37,6 +37,15 @@ class EventsSearch extends Events {
         ]);
 
         $this->load($params);
+		$hasSearchFilters = !empty($this->event_date)
+			|| !empty($this->club_id)
+			|| !empty($this->event_status_id)
+			|| !empty($this->event_name);
+		$query->limit($hasSearchFilters ? 5000 : 1000);
+		if (!$hasSearchFilters) {
+			$today = date('Y-m-d', strtotime(Yii::$app->controller->getNowTime()));
+			$this->event_date = $today . ' - ' . $today;
+		}
 
 		if(!isset($params['sort'])) { $query->orderBy( [ 'event_date' => SORT_DESC, 'cal_start_time' => SORT_ASC ] ); }
 		
@@ -65,7 +74,32 @@ class EventsSearch extends Events {
 			$query->andWhere($badgeAccess);
 		}
 		
-        if(!empty($this->event_date)) {			$query->andFilterWhere(['like', 'event_date', $this->event_date]); }
+        if (!empty($this->event_date)) {
+			$dateRange = explode(' - ', trim($this->event_date), 2);
+			if (count($dateRange) === 2) {
+				$startDate = \DateTimeImmutable::createFromFormat('!Y-m-d', trim($dateRange[0]));
+				$startErrors = \DateTimeImmutable::getLastErrors();
+				$endDate = \DateTimeImmutable::createFromFormat('!Y-m-d', trim($dateRange[1]));
+				$endErrors = \DateTimeImmutable::getLastErrors();
+				if (
+					!$startDate
+					|| !$endDate
+					|| ($startErrors !== false && ($startErrors['warning_count'] || $startErrors['error_count']))
+					|| ($endErrors !== false && ($endErrors['warning_count'] || $endErrors['error_count']))
+					|| $endDate < $startDate
+					|| $startDate->format('Y-m-d') !== trim($dateRange[0])
+					|| $endDate->format('Y-m-d') !== trim($dateRange[1])
+				) {
+					$this->addError('event_date', 'Select a valid event date range.');
+					$query->andWhere('0=1');
+				} else {
+					$query->andWhere(['>=', 'event_date', $startDate->format('Y-m-d')]);
+					$query->andWhere(['<', 'event_date', $endDate->modify('+1 day')->format('Y-m-d')]);
+				}
+			} else {
+				$query->andFilterWhere(['like', 'event_date', $this->event_date]);
+			}
+		}
 		if(!empty($this->club_id)) {  			$query->andFilterWhere(['club_id' => $this->club_id]); }
 		if(!empty($this->event_status_id)) {	$query->andFilterWhere(['event_status_id' => $this->event_status_id]); }
 		if(!empty($this->event_name)) {			$query->andFilterWhere(['like', 'event_name', $this->event_name]); }
