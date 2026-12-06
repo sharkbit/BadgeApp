@@ -5,6 +5,7 @@ use backend\models\clubs;
 use backend\models\agcFacility;
 use backend\models\agcEventStatus;
 use backend\models\agcRangeStatus;
+use backend\models\Officers;
 use backend\models\Params;
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
@@ -41,7 +42,15 @@ if($model->isNewRecord) {
 	$model->cal_end_time=date('h:i A', strtotime($model->cal_end_time));
 }
 $Req_Lanes = (new agcFacility)->getFacilRequiresLanes();
-if (array_intersect(json_decode($model->facility_id),array_column($Req_Lanes,'facility_id'))) {
+$selectedFacilityIds = json_decode((string)$model->facility_id, true);
+if (!is_array($selectedFacilityIds)) {
+	$selectedFacilityIds = [];
+}
+$requestedLanes = json_decode((string)$model->lanes_req);
+if (!is_object($requestedLanes)) {
+	$requestedLanes = new \stdClass();
+}
+if (array_intersect($selectedFacilityIds,array_column($Req_Lanes,'facility_id'))) {
 	$allowLanes = true;
 } else {
 	$allowLanes = false;
@@ -107,7 +116,13 @@ $ary_avoid =  (new clubs)->getAvoid();
 if ( (yii::$app->controller->hasPermission('calendar/all')) && (yii::$app->controller->hasPermission('calendar/close')) ) {
 	$club_dropdown = $ary_club;
 } else {
-	$club_dropdown = (new clubs)->getClubList(false,Yii::$app->user->identity->clubs,false,false,true);
+	$identity = Yii::$app->user->identity;
+	$userClubs = $identity ? json_decode((string)$identity->clubs, true) : [];
+	if (!is_array($userClubs)) {
+		$userClubs = [];
+	}
+	$userClubs = array_values(array_unique(array_merge($userClubs, Officers::getOfficerClubs())));
+	$club_dropdown = (new clubs)->getClubList(false,$userClubs,false,false,true);
 }
 
 $confParams  = Params::getParams();
@@ -181,17 +196,16 @@ if(isset($_REQUEST['hideRepub']) && ($_REQUEST['hideRepub']=="no")) { $hideRepub
 			<?= $form->field($model, 'event_name')->textInput(['maxlength'=>true]) ?>
 		</div>
 		<div class="col-xs-12 col-sm-12 col-md-12 col-lg-12">
-	<?php echo $form->field($model, 'facility_id')->dropDownList($ary_fac,['value'=>json_decode($model->facility_id),'prompt'=>'Select', 'id'=>'agccal-facility_id','multiple'=>true]).PHP_EOL;
+	<?php echo $form->field($model, 'facility_id')->dropDownList($ary_fac,['value'=>$selectedFacilityIds,'prompt'=>'Select', 'id'=>'agccal-facility_id','multiple'=>true]).PHP_EOL;
 	?>
 		</div>
 <?php
-	$Lanes_Requested=json_decode($model->lanes_req);
 	foreach ($Req_Lanes as $aLane) {
 		$require_ln_id = $aLane['facility_id'];
 		if (strstr($aLane['name'], '(') ) { $lane_name= trim(strstr($aLane['name'], '(', true)); } else { $lane_name = $aLane['name']; }
-		if (in_array($aLane['facility_id'], json_decode($model->facility_id))) {
+		if (in_array($aLane['facility_id'], $selectedFacilityIds)) {
 			$lnShow = "";
-			$LnValue = ($Lanes_Requested->$require_ln_id ?? 0);
+			$LnValue = ($requestedLanes->$require_ln_id ?? 0);
 		} else {
 			$LnValue = '' ;
 			$lnShow = ' style="display:none"';
