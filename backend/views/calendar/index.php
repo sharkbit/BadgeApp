@@ -26,7 +26,7 @@ $this->params['breadcrumbs'][] = ['label' => $this->title, 'url' => ['/calendar/
 
 $urlStatus = yii::$app->controller->getCurrentUrl();
 
-$userClubs = json_decode(Yii::$app->user->identity->clubs, true);
+$userClubs = json_decode((string)Yii::$app->user->identity->clubs, true);
 if (!is_array($userClubs)) { $userClubs = []; }
 $userClubs = array_values(array_unique(array_merge($userClubs, Officers::getOfficerClubs())));
 if (!is_array($userClubs)) { $userClubs = []; }
@@ -90,14 +90,17 @@ if (yii::$app->controller->hasPermission('calendar/shoot')) {
 			[	'attribute'=>'facility_id',
 				'label' => 'Facility (lanes)',
 				'value'=>function($model) use ($facilityNamesById,$Req_Lanes) {
-					$facilityIds = json_decode($model->facility_id, true);
-					$lanes_req = json_decode($model->lanes_req, true);
+					$facilityIds = json_decode((string)$model->facility_id, true);
+					$lanes_req = json_decode((string)$model->lanes_req, true);
 					if (!is_array($facilityIds)) {
 						return '';
 					}
+					if (!is_array($lanes_req)) {
+						$lanes_req = [];
+					}
 					$facilityNames = [];
 					foreach ($facilityIds as $facilityId) {
-						if (in_array($facilityId,array_column($Req_Lanes,'facility_id'))) {
+						if (in_array($facilityId,array_column($Req_Lanes,'facility_id')) && array_key_exists($facilityId, $lanes_req)) {
 							$lanesRequested = ' ('.$lanes_req[$facilityId].')';
 						} else {
 							$lanesRequested = '';

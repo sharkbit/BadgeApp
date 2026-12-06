@@ -6,6 +6,14 @@ $urlStatus = yii::$app->controller->getCurrentUrl();
 
 
 use backend\models\AgcCal;
+use backend\models\Officers;
+
+$identity = Yii::$app->user->identity;
+$userClubs = $identity ? json_decode((string)$identity->clubs, true) : [];
+if (!is_array($userClubs)) {
+	$userClubs = [];
+}
+$userClubs = array_values(array_unique(array_merge($userClubs, Officers::getOfficerClubs())));
 
 $testConflict=0;
 if(yii::$app->controller->hasPermission('calendar/conflict')) {
@@ -16,7 +24,7 @@ if(yii::$app->controller->hasPermission('calendar/conflict')) {
 	} else {
 		$testConflict = (new AgcCal)::find()->where(['conflict' => 1])->andWhere(['deleted'=>0])
 		->andWhere(['>=','event_date' , date("Y-m-d 00:00",strtotime(yii::$app->controller->getNowTime())) ])
-		->andWhere(['in','cal_calendar.club_id',json_decode(Yii::$app->user->identity->clubs)])
+		->andWhere(['in','cal_calendar.club_id',$userClubs])
 		->count();
 	}
 } ?>
