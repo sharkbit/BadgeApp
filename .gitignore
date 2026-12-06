@@ -23,6 +23,5 @@ common/config/test-local.php
 frontend\config\main-local.php
 frontend/config/main-local.php
 vendor
-comms_constants.php
 backend/web/passwd
 composer.lock

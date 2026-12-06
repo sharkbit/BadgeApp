@@ -39,7 +39,9 @@ INSERT INTO `roles` VALUES
 
 DROP VIEW `BadgeDB`.`officers`;
 
-CREATE OR REPLACE VIEW `view_officers` AS
+CREATE OR REPLACE
+    DEFINER = `root`@`localhost` 
+	VIEW `view_officers` AS
     SELECT `badge_to_role`.`badge_number` AS `badge_number`,
         CONCAT(`badges`.`first_name`, ' ', `badges`.`last_name`) AS `full_name`,
         `badge_to_role`.`role` AS `role`,

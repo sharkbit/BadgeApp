@@ -25,15 +25,19 @@ Steps to install:
  6. Test site /Requirements.php and verify green on required items.
  7. Update DocumentRoot to proper launch point:
     - DocumentRoot "/var/www/badgeApp/backend/web/"
- 8. Copy .htaccess.template to .htaccess
-    - ./backend/web/.htacceess.template -> .htaccess
- 9. Configure your DB user and password in:
+ 8. Configure your DB user and password in:
     - ./common/config/main-local.php
-10. Configure Cookie and Debugging in:
+ 9. Configure Cookie and Debugging in:
     - ./backend/config/main-local.php
-11. Configure mail settings in:
+10. Configure mail settings in:
     - ./backend/config/params.php
-12. Configure `params.googleMapsApiKey` in `common/config/main-local.php`. Enable the Google Address Validation API and Geocoding API for that key; restrict it to those APIs and set an appropriate quota. Do not commit `main-local.php`.
+11. Configure `params.googleMapsApiKey` in `common/config/main-local.php`. Enable the Google Address Validation API and Geocoding API for that key; restrict it to those APIs and set an appropriate quota. Do not commit `main-local.php`.
+12. Current templates to edit and check
+		common\config\main-local.php.template
+		common\config\test-local.template
+		backend\config\main-local.php.template
+		backend\config\params.php.template
+		frontend\config\main-local.php.template
 13. Run App by going to  /
 
 
