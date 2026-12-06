@@ -1,5 +1,11 @@
 <?php
-$svr=$_SERVER['REQUEST_SCHEME']."://".$_SERVER['SERVER_NAME'];
+$forwardedProto = strtolower(trim(explode(',', (string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''))[0]));
+$isHttps = (!empty($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) !== 'off')
+	|| (int)($_SERVER['SERVER_PORT'] ?? 0) === 443
+	|| $forwardedProto === 'https';
+$scheme = $isHttps ? 'https' : ($_SERVER['REQUEST_SCHEME'] ?? 'http');
+$svr = $scheme . '://' . ($_SERVER['SERVER_NAME'] ?? 'localhost');
+
 return [
 	'env' => 'dev',							// Development = dev, Production = prod, Calendar = cal
 	'adminEmail' => 'admin@example.com',
