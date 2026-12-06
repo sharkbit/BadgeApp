@@ -63,10 +63,32 @@ CREATE OR REPLACE
 ALTER TABLE `BadgeDB`.`params` 
 DROP COLUMN `usps_api`;
 
--- for # ?? 
+-- 2026-12-06
 ALTER TABLE `BadgeDB`.`user_privileges` 
 ADD COLUMN `up_is_default` INT NULL DEFAULT 0 AFTER `restricted`,
 ADD COLUMN `up_is_active` INT NULL DEFAULT 1 AFTER `up_is_default`;
 
 UPDATE `BadgeDB`.`user_privileges` SET `up_is_default` = '1' WHERE (`id` = '5');
 
+-- Cleanup Params 2026-12-06
+ALTER TABLE `BadgeDB`.`params`
+DROP COLUMN `qb_oa2_refresh_date`,
+DROP COLUMN `qb_oa2_refresh_token`,
+DROP COLUMN `qb_oa2_access_date`,
+DROP COLUMN `qb_oa2_access_token`,
+DROP COLUMN `qb_oa2_realmId`,
+DROP COLUMN `qb_oa2_sec`,
+DROP COLUMN `qb_oa2_id`,
+DROP COLUMN `qb_token`,
+DROP COLUMN `qb_token_date`,
+DROP COLUMN `qb_oauth_cust_sec`,
+DROP COLUMN `qb_oauth_cust_key`,
+DROP COLUMN `qb_realmId`,
+DROP COLUMN `conv_d_pin`,
+DROP COLUMN `conv_d_user_id`,
+DROP COLUMN `conv_d_merc_id`,
+DROP COLUMN `conv_p_pin`,
+DROP COLUMN `conv_p_user_id`,
+DROP COLUMN `conv_p_merc_id`,
+DROP COLUMN `pp_sec`,
+DROP COLUMN `pp_id`;

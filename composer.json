@@ -32,7 +32,6 @@
 
 		"phpoffice/phpspreadsheet": "*",
         "phpmailer/phpmailer": ">=6.0",
-		"markroland/converge-api-php": ">0.4",
         "bower-asset/fontawesome": ">5.0"
     },
     "require-dev": {

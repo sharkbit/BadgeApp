@@ -172,12 +172,6 @@ class Menu extends Widget{
 			'color' => 'btn-success',
 		],
 		[
-			'label'=>'Payment Setup',
-			'loc'=>['prod','dev'],
-			'url' => '/payment/index',
-			'color' => 'btn-success',
-		],
-		[
 			'label'=>'Privileges',
 			'loc'=>['prod','dev'],
 			'url' => '/privileges/index',

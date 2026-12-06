@@ -29,10 +29,6 @@ class Badges extends \yii\db\ActiveRecord {
 	public $badge_fee;
 	public $badge_year;
 	public $cat;
-	public $cc_num;
-	public $cc_cvc;
-	public $cc_exp_mo;
-	public $cc_exp_yr;
 	public $cc_x_id;
 	public $club_id;
 	public $discounts;
@@ -57,9 +53,9 @@ class Badges extends \yii\db\ActiveRecord {
 	public function rules() {
 		return [
 			[['first_name', 'last_name', 'address', 'city','state', 'zip', 'gender', 'mem_type','club_id', 'incep', 'wt_date','discounts','amt_due','badge_fee','payment_method','wt_instru'], 'required'],
-			[['address', 'qrcode','status','cc_num','cc_x_id'], 'string'],
+			[['address', 'qrcode','status','cc_x_id'], 'string'],
 			[['gender','incep', 'expires', 'wt_date','prefix','suffix','ice_phone','ice_contact','remarks','payment_method','remarks_temp','created_at','updated_at','status', 'club_id'], 'safe'],
-			[['badge_number','zip', 'mem_type','cc_cvc','cc_exp_yr','cc_exp_mo','email_vrfy','yob'], 'integer'],
+			[['badge_number','zip', 'mem_type','email_vrfy','yob'], 'integer'],
 			[['badge_fee','badge_year', 'amt_due','tax'], 'number'],
 			[['prefix', 'suffix'], 'string', 'max' => 15],
 			['email', 'string', 'max' => 60],
@@ -100,11 +96,7 @@ class Badges extends \yii\db\ActiveRecord {
 			'incep' => 'Date Joined',
 			'wt_date' => 'WT Date',
 			'wt_instru' => 'WT Instructor',
-			'status'=>'Account Status',
-			'cc_num'=>'Card Number',
-			'cc_cvc'=>'CVC',
-			'cc_exp_yr'=>'Exp Year',
-			'cc_exp_mo'=>'Exp Month'
+			'status'=>'Account Status'
 		];
 	}
 
@@ -208,8 +200,6 @@ class Badges extends \yii\db\ActiveRecord {
 		$model->wt_date = date('Y-m-d',strtotime($model->wt_date));
 		$model->incep = date('Y-m-d H:i:s',strtotime($model->incep));
 
-		if(isset($model->payment_method)) {
-			if($model->payment_method=='creditnow') {$payment_method = 'credit';} else {$payment_method = $model->payment_method;} }
 		$dirty = (New Badges)->loadDirtyFilds($model);
 		if((yii::$app->controller->hasPermission('badges/all')) && (Yii::$app->controller->id.'->'.Yii::$app->controller->action->id <> 'sales->index')) {
 			if(isset($model->club_id)) {

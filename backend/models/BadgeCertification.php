@@ -26,10 +26,6 @@ class BadgeCertification extends \yii\db\ActiveRecord
 
     public $cert_amount_due;
 	public $cert_payment_type;
-	public $cc_num;
-	public $cc_cvc;
-	public $cc_exp_mo;
-	public $cc_exp_yr;
 	public $proc_date;
 
     public static function tableName()
@@ -44,9 +40,8 @@ class BadgeCertification extends \yii\db\ActiveRecord
     {
         return [
             [['badge_number', 'created_at', 'updated_at', 'sticker', 'certification_type', 'status'], 'required'],
-            [['cc_cvc','cc_exp_yr','cc_exp_mo'], 'integer'],
             [['certification_type','created_at', 'updated_at','proc_date','is_migrated','cert_amount_due','cert_payment_type'], 'safe'],
-            [['status','cc_num','cc_x_id'], 'string'],
+            [['status','cc_x_id'], 'string'],
             [['sticker'], 'string', 'max' => 255],
         ];
     }
@@ -66,10 +61,6 @@ class BadgeCertification extends \yii\db\ActiveRecord
             'status' => 'Status',
 			'cert_amount_due' => 'Amount Due',
 			'cert_payment_type' => 'Payment Type',
-			'cc_num'=>'Card Number',
-			'cc_cvc'=>'CVC',
-			'cc_exp_yr'=>'Exp Year',
-			'cc_exp_mo'=>'Exp Month',
         ];
     }
     public function getcertificationList() {

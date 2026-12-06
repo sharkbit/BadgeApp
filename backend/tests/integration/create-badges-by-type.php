@@ -218,7 +218,7 @@ try {
 					'amt_due' => 0,
 					'tax' => 0,
 					'discounts' => 0,
-					'payment_method' => 'creditnow',
+					'payment_method' => 'pos',
 					'sticker' => 'TST' . strtoupper(bin2hex(random_bytes(3))),
 				],
 				'FriendCredits' => 0,

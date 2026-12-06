@@ -168,27 +168,6 @@ $this->beginBody() ?>
         }).join(' ');
     }
 
-    function ccFormat(input){
-        // Strip all characters from the input except digits
-        input = input.replace(/\D/g,'');
-        // Trim the remaining input to ten characters, to preserve phone number format
-        input = input.substring(0,16);
-        // Based upon the length of the string, we add formatting as necessary
-        var size = input.length;
-        if(size == 0){
-                input = input;
-        }else if(size < 5){
-                input = input;
-        }else if(size < 9){
-                input = input.substring(0,4)+'-'+input.substring(4,8);
-        }else if(size < 13){
-                input = input.substring(0,4)+'-'+input.substring(4,8)+'-'+input.substring(8,12);
-        }else{
-                input = input.substring(0,4)+'-'+input.substring(4,8)+'-'+input.substring(8,12)+'-'+input.substring(12,17);
-        }
-        return input;
-    }
-
     function SwipeError(swipe,PageLoc) {
         console.log("b-l-m:200 Swipe Error! from -> " + PageLoc);
         jQuery.ajax({
@@ -480,66 +459,11 @@ app.controller("CreateBadgeController", function($scope) {
         }
     });
 
-    $("#badges-payment_method").change(function() {
-        var pay_meth = document.getElementById("badges-payment_method");
-        var selectedVal = pay_meth.options[pay_meth.selectedIndex].value;
-        if(selectedVal=="creditnow") {
-            $("#cc_form_div").show();
-            $("#HideMySubmit").hide();
-        } else {
-            $("#cc_form_div").hide();
-            var myTest = $("h4#no-primary-error")[0];
-            if((myTest.style.display==='none') || (myTest.hidden==true)) {
-                $("#HideMySubmit").show();
-            }
-        }
-    });
-
     $( document ).ready(function() {
 
         if($('#badges-qrcode').val()) {
             barcodeGenerate($('#badges-qrcode').val());
         }
-
-        $("#badges-Process_CC").click(function() {
-			$("#badges-Process_CC").hide();
-            $("p#cc_info").html("Processing...");
-
-            var formData = $("#badgeCreate").serializeArray();
-            jQuery.ajax({
-                method: 'POST',
-                crossDomain: false,
-                data: formData,
-                dataType: 'json',
-                url: '<?=yii::$app->params['rootUrl']?>/payment/charge',
-                success: function(responseData, textStatus, jqXHR) {
-                    if(responseData.status=="success") {
-                        console.log(responseData);
-                        if(responseData.message.status=="CAPTURED") {
-                            $("p#cc_info").html( "Card Captured, Auth Code: "+ responseData.message.authCode);
-                            $("#badges-cc_x_id").val(responseData.message.id);
-                            $("#HideMySubmit").show();
-                            $("#badges-cc_num").val(responseData.message.cardNum);
-                        } else {
-                            $("p#cc_info").html( "Card: "+ responseData.message);
-							$("#badges-Process_CC").show();
-                        }
-                    } else {
-                        console.log("Data error " + JSON.stringify(responseData));
-                        SwipeError(JSON.stringify(responseData),'b_v_l_m:521');
-                        $("p#cc_info").html(responseData.message);
-						$("#badges-Process_CC").show();
-                    }
-
-                },
-                error: function (responseData, textStatus, errorThrown) {
-                    $("p#cc_info").html("PHP error:<br>"+responseData.responseText);
-                    SwipeError(JSON.stringify(responseData.responseText),'b_v_l_m:529');
-                    console.log("error "+ responseData.responseText);
-					$("#badges-Process_CC").show();
-                },
-            });
-        });
 
         $("#badges-discounts").change(function() {
             doCalcNew();
@@ -688,11 +612,6 @@ app.controller("CreateBadgeController", function($scope) {
         phoneNumber.value = phoneFormat(phoneNumber.value);
     });
 
-    document.getElementById('badges-cc_num').addEventListener('keyup',function(evt){
-        var ccnum = document.getElementById('badges-cc_num');
-        var charCode = (evt.which) ? evt.which : evt.keyCode;
-        ccnum.value = ccFormat(ccnum.value);
-    });
 });
 
 app.controller('UpdateBadgeController', function($scope) {
@@ -723,31 +642,11 @@ app.controller('UpdateBadgeController', function($scope) {
         barcodeGenerate(barcodeData);
     });
 
-    document.getElementById('badgesubscriptions-cc_num').addEventListener('keyup',function(evt){
-        var ccnum = document.getElementById('badgesubscriptions-cc_num');
-        var charCode = (evt.which) ? evt.which : evt.keyCode;
-        ccnum.value = ccFormat(ccnum.value);
-    });
-
-    document.getElementById('badgecertification-cc_num').addEventListener('keyup',function(evt){
-        var ccnum = document.getElementById('badgecertification-cc_num');
-        var charCode = (evt.which) ? evt.which : evt.keyCode;
-        ccnum.value = ccFormat(ccnum.value);
-    });
-
     $("#badgesubscriptions-payment_type").change(function() {
-        var pay_meth = document.getElementById("badgesubscriptions-payment_type");
-        var selectedVal = pay_meth.options[pay_meth.selectedIndex].value;
-        if(selectedVal=="creditnow") {
-            $("#cc_form_div").show();
-            $("#renew_btn").hide();
-            $("#online_search").hide();
-        } else if(selectedVal=="online") {
-            $("#cc_form_div").hide();
+        if ($("#badgesubscriptions-payment_type").val() === "online") {
             $("#renew_btn").show();
             $("#online_search").show();
         } else {
-            $("#cc_form_div").hide();
             $("#renew_btn").show();
             $("#online_search").hide();
         }
@@ -755,46 +654,6 @@ app.controller('UpdateBadgeController', function($scope) {
 
     $(document).ready(function () {
         var renewActionPermission = false;
-
-        $("#badgesubscriptions-Process_CC").click(function(e) {
-            e.preventDefault();
-			$("#badgesubscriptions-Process_CC").hide();
-            $("p#cc_info").html("Processing...");
-
-            var formDataB = $("#badgeUpdate,#form_badge_renew").serializeArray();
-            jQuery.ajax({
-                method: 'POST',
-                crossDomain: false,
-                data: formDataB,
-                dataType: 'json',
-                url: '<?=yii::$app->params['rootUrl']?>/payment/charge',
-                success: function(responseData, textStatus, jqXHR) {
-                    if(responseData.status=="success") {
-                        console.log("success " + JSON.stringify(responseData));
-                        if(responseData.message.status=="CAPTURED") {
-                            $("p#cc_info").html( "Card Captured, Auth Code: "+ responseData.message.authCode);
-                            $("#badgesubscriptions-cc_x_id").val(responseData.message.id);
-                            $("#renew_btn").show();
-                        } else {
-                            $("p#cc_info").html( "Card: "+ responseData.message);
-							$("#badgesubscriptions-Process_CC").show();
-                        }
-                    } else {
-                        console.log("Data error " + JSON.stringify(responseData));
-                        SwipeError(JSON.stringify(responseData),'b_v_l_m:782');
-                        $("p#cc_info").html(responseData.message);
-						$("#badgesubscriptions-Process_CC").show();
-                    }
-
-                },
-                error: function (responseData, textStatus, errorThrown) {
-                    $("p#cc_info").html("PHP error:<br>"+responseData.responseText);
-                    SwipeError(JSON.stringify(responseData.responseText),'b_v_l_m:790');
-                    console.log("error "+ responseData.responseText);
-					$("#badgesubscriptions-Process_CC").show();
-                },
-            });
-        });
 
         $("#renew_btn").click(function (e) {
             e.preventDefault();

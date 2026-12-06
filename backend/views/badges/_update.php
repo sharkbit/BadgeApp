@@ -366,29 +366,6 @@ $DateChk = date("Y-".$confParams['sell_date'], strtotime(yii::$app->controller->
 		<?php } ?>
 		<?= $form1->field($badgeSubscriptions, 'payment_type')->dropdownList($myList,['prompt'=>'Payment Type']).PHP_EOL;?>
 
-				<div id="cc_form_div" style="display:none; margin-left: 10px">
-					<div class="col-xs-12 col-sm-12">
-						<?= $form->field($badgeSubscriptions, 'cc_num')->textInput(['maxlength'=>true]).PHP_EOL; ?>
-					</div>
-					<div class="col-xs-4 col-sm-4">
-						<?= $form->field($badgeSubscriptions, 'cc_exp_mo')->dropDownList(['01'=>'01 Jan','02'=>'02 Feb','03'=>'03 Mar','04'=>'04 Apr','05'=>'05 May','06'=>'06 Jun','07'=>'07 Jul','08'=>'08 Aug','09'=>'09 Sep','10'=>'10 Oct','11'=>'11 Nov','12'=>'12 Dec']).PHP_EOL; ?>
-					</div>
-					<div class="col-xs-5 col-sm-5">
-<?php 	$curYr = date('Y',strtotime(yii::$app->controller->getNowTime()));
-		$ccYear = range($curYr,$curYr+25);  ?>
-						<?= $form->field($badgeSubscriptions, 'cc_exp_yr')->dropDownList($ccYear).PHP_EOL; ?>
-					</div>
-					<div class="col-xs-3 col-sm-3">
-						<?= $form->field($badgeSubscriptions, 'cc_cvc')->textInput(['maxlength'=>true]).PHP_EOL; ?>
-						<?= $form->field($badgeSubscriptions, 'cc_x_id')->hiddenInput()->label(false).PHP_EOL; ?>
-					</div>
-					<div class="col-xs-4 col-sm-4 form-group">
-						<?= Html::Button('<i class="fa fa-credit-card"> Process</i>', ['id'=>'badgesubscriptions-Process_CC','class' => 'btn btn-danger']), PHP_EOL ?>
-					</div>
-					<div class="col-xs-8 col-sm-8">
-						<p id="cc_info"> </p>
-					</div>
-				</div>
 		<p> </P>
 		<?= $form1->field($badgeSubscriptions, 'sticker')->dropDownList((new backend\models\Stickers)->getlist(),['prompt'=>'Select Sticker']) ?>
 
@@ -431,32 +408,9 @@ $DateChk = date("Y-".$confParams['sell_date'], strtotime(yii::$app->controller->
 
 		<?= $form1->field($badgeCertification, 'cert_payment_type')->dropdownList($myList,['prompt'=>'Payment Type']).PHP_EOL;?>
 
-		<div id="cert_cc_form_div" style="margin-left: 25px">
-			<div class="col-xs-12 col-sm-12">
-				<?= $form->field($badgeCertification, 'cc_num')->textInput(['maxlength'=>true]).PHP_EOL; ?>
-			</div>
-			<div class="col-xs-4 col-sm-4">
-				<?= $form->field($badgeCertification, 'cc_exp_mo')->dropDownList(['01'=>'01 Jan','02'=>'02 Feb','03'=>'03 Mar','04'=>'04 Apr','05'=>'05 May','06'=>'06 Jun','07'=>'07 Jul','08'=>'08 Aug','09'=>'09 Sep','10'=>'10 Oct','11'=>'11 Nov','12'=>'12 Dec']).PHP_EOL; ?>
-			</div>
-			<div class="col-xs-5 col-sm-5">
-<?php 	$curYr = date('Y',strtotime(yii::$app->controller->getNowTime()));
-$ccYear = range($curYr,$curYr+25);  ?>
-				<?= $form->field($badgeCertification, 'cc_exp_yr')->dropDownList($ccYear).PHP_EOL; ?>
-			</div>
-			<div class="col-xs-3 col-sm-3">
-				<?= $form->field($badgeCertification, 'cc_cvc')->textInput(['maxlength'=>true]).PHP_EOL; ?>
-				<?= $form->field($badgeCertification, 'cc_x_id')->hiddenInput()->label(false).PHP_EOL; ?>
-			</div>
-			<div class="col-xs-4 col-sm-4 form-group">
-				<?= Html::Button('<i class="fa fa-credit-card"> Process</i>', ['id'=>'badgecertification-Process_CC','class' => 'btn btn-danger']), PHP_EOL ?>
-			</div>
-			<div class="col-xs-8 col-sm-8">
-				<p id="cc_info"> </p>
-			</div>
-			<div class="col-xs-12" id="cert_online_search" style="display: none">
+		<div class="col-xs-12" id="cert_online_search" style="display: none">
 			<center><img src="<?=yii::$app->params['rootUrl']?>/images/animation_processing.gif" style="width: 50px" />Searching..</center>
 			<p>  </p>
-			</div>
 		</div>
 		<p> </P>
 
@@ -513,8 +467,6 @@ $ccYear = range($curYr,$curYr+25);  ?>
 <script>
 	$("#cert_search").hide();
 	$("#online_search").hide();
-	$("#cert_cc_form_div").hide();
-
     $("#badges-club_id").select2({placeholder_text_multiple:'Choose Clubs',width: "100%"});
 
 	$(".badge_store_div").click(function(e) {
@@ -666,70 +618,18 @@ $ccYear = range($curYr,$curYr+25);  ?>
 	});
 
 	$("#badgecertification-cert_payment_type").change(function(e) {
-        var pay_meth = document.getElementById("badgecertification-cert_payment_type");
-        var selectedVal = pay_meth.options[pay_meth.selectedIndex].value;
-		var visibility = BadgeFormLogic.getPaymentVisibility(selectedVal);
-        if (visibility.showCardForm) {
-            $("#cert_cc_form_div").show();
-            $("#cert_add").hide();
-			$("#cert_online_search").hide();
-        } else if(visibility.showOnlineSearch) {
+        if ($("#badgecertification-cert_payment_type").val() === "online") {
 			//CheckCertOnline();
-            $("#cert_cc_form_div").hide();
             $("#cert_add").show();
 			$("#cert_online_search").show();
 		} else {
-            $("#cert_cc_form_div").hide();
             $("#cert_add").show();
 			$("#cert_online_search").hide();
         }
     });
 
-	$("#badgecertification-Process_CC").click(function(e) {
-		e.preventDefault();
-		$("#badgecertification-Process_CC").hide();
-		document.getElementById("badgecertification-Process_CC").disabled=true;
-		$("p#cc_info").html("Processing...");
-
-		var formDataB = $("#badgeUpdate,#form_badge_cert,#form_badge_renew").serializeArray();
-		jQuery.ajax({
-			method: 'POST',
-			crossDomain: false,
-			data: formDataB,
-			dataType: 'json',
-			url: '<?=yii::$app->params['rootUrl']?>/payment/charge',
-			success: function(responseData, textStatus, jqXHR) {
-				if(responseData.status=="success") {
-					console.log("success " + JSON.stringify(responseData));
-					if(responseData.message.status=="CAPTURED") {
-						$("p#cc_info").html( "Card Captured, Auth Code: "+ responseData.message.authCode);
-						$("#badgecertification-cc_x_id").val(responseData.message.id);
-						$("#badgecertification-Process_CC").hide();
-						$("#cert_add").show();
-					} else {
-						$("p#cc_info").html( "Card: "+ responseData.message);
-						$("#badgecertification-Process_CC").show();
-					}
-				} else {
-					console.log("Data error " + JSON.stringify(responseData));
-					SwipeError(JSON.stringify(responseData),'b_v_b_u:670');
-					$("p#cc_info").html(responseData.message);
-					$("#badgecertification-Process_CC").show();
-				}
-
-			},
-			error: function (responseData, textStatus, errorThrown) {
-				$("p#cc_info").html("PHP error:<br>"+responseData.responseText);
-				SwipeError(JSON.stringify(responseData),'b_v_b_u:678');
-				console.log("error "+ JSON.stringify(responseData));
-				$("#badgecertification-Process_CC").show();
-			},
-		});
-		document.getElementById("badgecertification-Process_CC").disabled=false;
-	});
-
 	function ProcessSwipe(cleanUPC) {
-		var result = BadgeFormLogic.parseSwipe(cleanUPC, new Date().getFullYear());
+		var result = BadgeFormLogic.parseSwipe(cleanUPC);
 		if (result && result.type === 'license') {
 			var fields = {
 				firstName: 'badges-first_name',
@@ -743,10 +643,6 @@ $ccYear = range($curYr,$curYr+25);  ?>
 			Object.keys(result.fields).forEach(function (key) {
 				document.getElementById(fields[key]).value = result.fields[key];
 			});
-		} else if (result && result.type === 'card') {
-			document.getElementById('badgesubscriptions-cc_num').value = result.fields.cardNumber;
-			document.getElementById('badgesubscriptions-cc_exp_mo').value = result.fields.expirationMonth;
-			document.getElementById('badgesubscriptions-cc_exp_yr').value = result.fields.expirationYear;
 		} else {
 			SwipeError(cleanUPC, 'b_v_b_u:843');
 		}

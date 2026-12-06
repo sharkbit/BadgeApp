@@ -21,10 +21,6 @@ class BadgeSubscriptions extends \yii\db\ActiveRecord {
      */
     
     public $amount_due;
-	public $cc_num;
-	public $cc_cvc;
-	public $cc_exp_mo;
-	public $cc_exp_yr;
 	public $item_name;
 	public $item_sku;
     public $mem_id;
@@ -55,9 +51,8 @@ class BadgeSubscriptions extends \yii\db\ActiveRecord {
             ],
             [['badge_year','created_at','badge_fee','mem_id','mem_type','redeemable_credit','transaction_type','club_id','wt_date','wt_instru','is_migrated'], 'safe'],
 			[['amount_due','paid_amount','tax'],'number'],
-			[['cc_cvc','cc_exp_yr','cc_exp_mo'],'integer'],
 			[['sticker'],'string','min'=>8, 'max'=>10],
-            [['payment_type','status','cc_num','cc_x_id'], 'string'],
+            [['payment_type','status','cc_x_id'], 'string'],
         ];
     }
 
@@ -78,10 +73,6 @@ class BadgeSubscriptions extends \yii\db\ActiveRecord {
 			'created_at' => 'Created At',
 			'mem_type'=>'Membership Type',
 			'transaction_type' => 'Transaction Type',
-			'cc_num'=>'Card Number',
-			'cc_cvc'=>'CVC',
-			'cc_exp_yr'=>'Exp Year',
-			'cc_exp_mo'=>'Exp Month',
 			'redeemable_credit'=>'Credit (hr)'
 		];
     }

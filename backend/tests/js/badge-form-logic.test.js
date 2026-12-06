@@ -9,7 +9,6 @@ test('normalizes a zero field value but preserves other values', function () {
 	assert.equal(logic.normalizeZeroValue('00'), '00');
 	assert.equal(logic.normalizeZeroValue('12'), '12');
 });
-
 test('calculates cart line amounts and tax with currency rounding', function () {
 	const result = logic.calculateCart([
 		{ item: 'Target', sku: 'A1', ea: '10.005', qty: '2', taxRate: '0.06' },
@@ -47,17 +46,11 @@ test('update calculation changes payment to cash for a zero total', function () 
 	assert.equal(result.setCash, true);
 });
 
-test('formats card numbers as four-digit groups', function () {
-	assert.equal(logic.formatCardNumber('4111-2222-3333-4444'), '4111-2222-3333-4444');
-	assert.equal(logic.formatCardNumber('41112222333344445555'), '4111-2222-3333-4444');
-	assert.equal(logic.formatCardNumber('12ab34'), '1234');
-});
-
 test('parses AAMVA driver license names, address and birth year', function () {
 	const scan = 'ANSI 6360DACJANEArrowDownDADQArrowDownDCSDOEArrowDown'
 		+ 'DBB19951231ArrowDownDAG123 MAIN STArrowDown'
 		+ 'DAIBALTIMOREArrowDownDAJMDArrowDownDAK212341234ArrowDown';
-	const result = logic.parseSwipe(scan, 2026);
+	const result = logic.parseSwipe(scan);
 
 	assert.deepEqual(result, {
 		type: 'license',
@@ -74,7 +67,7 @@ test('parses AAMVA driver license names, address and birth year', function () {
 });
 
 test('parses alternate AAMVA full-name field', function () {
-	const result = logic.parseSwipe('AAMVA6360DAADOE,JANE,QArrowDown', 2026);
+	const result = logic.parseSwipe('AAMVA6360DAADOE,JANE,QArrowDown');
 
 	assert.deepEqual(result, {
 		type: 'license',
@@ -87,29 +80,16 @@ test('parses alternate AAMVA full-name field', function () {
 
 test('supports MMDDYYYY birth dates when the leading four digits are not a year', function () {
 	const result = logic.parseSwipe('ANSI 6360DACJANEArrowDownDADQArrowDown'
-		+ 'DCSDOEArrowDownDBB12311995ArrowDown', 2026);
+		+ 'DCSDOEArrowDownDBB12311995ArrowDown');
 
 	assert.equal(result.fields.yob, '1995');
 });
 
-test('parses a credit-card track and computes expiration year offset', function () {
-	const result = logic.parseSwipe('B4111222233334444^DOE/JOHN^2812', 2026);
-
-	assert.deepEqual(result, {
-		type: 'card',
-		fields: {
-			cardNumber: '4111-2222-3333-4444',
-			expirationMonth: '12',
-			expirationYear: 2,
-		},
-	});
-});
-
-test('rejects unknown and incomplete swipe data', function () {
-	assert.equal(logic.parseSwipe('not a supported swipe', 2026), null);
-	assert.equal(logic.parseSwipe('ANSI 6360DACJANEArrowDown', 2026), null);
-	assert.equal(logic.parseSwipe('B4111222233334444', 2026), null);
-	assert.equal(logic.parseSwipe(null, 2026), null);
+test('rejects unknown and card-track swipe data', function () {
+	assert.equal(logic.parseSwipe('not a supported swipe'), null);
+	assert.equal(logic.parseSwipe('ANSI 6360DACJANEArrowDown'), null);
+	assert.equal(logic.parseSwipe('B4111222233334444^DOE/JOHN^2812'), null);
+	assert.equal(logic.parseSwipe(null), null);
 });
 
 test('validates required renewal training fields', function () {
@@ -147,22 +127,4 @@ test('maps certification categories to test lookups and requires a valid search 
 	assert.equal(logic.getCertificationTestId('Basic Safety'), null);
 	assert.equal(logic.canSearchCertification(1, 'user@example.com', 'https://example.test'), true);
 	assert.equal(logic.canSearchCertification(1, '', 'https://example.test'), false);
-});
-
-test('maps payment types to certification form visibility', function () {
-	assert.deepEqual(logic.getPaymentVisibility('creditnow'), {
-		showCardForm: true,
-		showAddButton: false,
-		showOnlineSearch: false,
-	});
-	assert.deepEqual(logic.getPaymentVisibility('online'), {
-		showCardForm: false,
-		showAddButton: true,
-		showOnlineSearch: true,
-	});
-	assert.deepEqual(logic.getPaymentVisibility('cash'), {
-		showCardForm: false,
-		showAddButton: true,
-		showOnlineSearch: false,
-	});
 });

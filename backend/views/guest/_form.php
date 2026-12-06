@@ -191,7 +191,6 @@ if(!$guest_band) { echo '<h2>Please verify Guest Sku in App->Admin->Settings</h2
 } ?>
 <script>
 	$("#cert_search").hide();
-	$("#cc_form_div").hide();
 	var g_amount_due = document.getElementById("guest-amount_due");
 	if(g_amount_due){ g_amount_due.disabled=true; }
 
@@ -274,28 +273,6 @@ if(!$guest_band) { echo '<h2>Please verify Guest Sku in App->Admin->Settings</h2
 			$("#guest-g_paid").val('');
 		}
     });
-
-	function g_handleClick(myRadio) {  // Guest Radio
-		$("#guest-cc_name").val($("#guest-g_first_name").val()+ ' '+$("#guest-g_last_name").val());
-		//document.getElementById("guest-cc_name").disabled = true;
-		$("#guest-cc_zip").val(document.getElementById("guest-g_zip").value);
-		//document.getElementById("guest-cc_zip").disabled = true;
-		$("#guest-cc_state").val(document.getElementById("guest-g_state").value);
-		//document.getElementById("guest-cc_state").disabled = true;
-		$("#guest-cc_city").val(document.getElementById("guest-g_city").value);
-		//document.getElementById("guest-g_city").disabled = true;
-		$("#guest-cc_address").val('');
-	};
-	function m_handleClick(myRadio) {  // Member Radio
-		document.getElementById("guest-cc_name").disabled = false;
-		$("#guest-cc_name").val($("#m_first_n").val()+' '+$("#m_last_n").val());
-		document.getElementById("guest-cc_zip").disabled = false;
-		$("#guest-cc_zip").val($("#m_zip").val());
-		$("#guest-cc_state").val($("#m_state").val());
-		document.getElementById("guest-cc_state").disabled = false;
-		$("#guest-cc_city").val($("#m_city").val());
-		$("#guest-cc_address").val($("#m_address").val());
-	};
 
     $("#guest-badge_number").change(function(e) {
         if(this.value) {
@@ -421,21 +398,6 @@ if(!$guest_band) { echo '<h2>Please verify Guest Sku in App->Admin->Settings</h2
 			  document.getElementById("guest-g_zip").value = ZIP;
               console.log("ZIP: "+ZIP);
 			}
-		}
-		else if (cleanUPC.match(/[Bb]\d{16}/g)) {  // Matched Credit Card!
-			console.log('Credit Card Scanned: ', cleanUPC);
-			var ccNum = cleanUPC.substring(1,17);
-			var fExp = cleanUPC.indexOf('^')+1;
-			var fExp = cleanUPC.indexOf('^',fExp)+1;
-			var ExpYr = cleanUPC.substring(fExp,fExp+2);
-			var ExpMo = cleanUPC.substring(fExp+2,fExp+4);
-			ccNum = ccFormat(ccNum);
-			console.log("Num: "+ccNum+" Exp Yr: "+ExpYr+" Exp Mo: "+ExpMo);
-			ExpYr = ExpYr - (new Date().getFullYear().toString().substr(-2));
-
-			document.getElementById("guset-cc_num").value = ccNum;
-			document.getElementById("guset-cc_exp_mo").value = ExpMo;
-			document.getElementById("guset-cc_exp_yr").value = ExpYr;
 		}
 		else { SwipeError(cleanUPC,'b_v_g_f:696'); }
 		cleanUPC = '';

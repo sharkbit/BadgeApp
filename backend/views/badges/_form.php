@@ -289,29 +289,6 @@ $myPaymentList = backend\controllers\PaymentController::GetPaymentTypes($confPar
 			echo $form->field($model, 'payment_method')->dropDownList($myPaymentList,['prompt'=>'select']).PHP_EOL; ?>
                 </div>
 
-				<div id="cc_form_div" style="display:none;">
-					<div class="col-xs-12 col-sm-12">
-						<?= $form->field($model, 'cc_num')->textInput(['maxlength'=>true]) ?>
-					</div>
-					<div class="col-xs-4 col-sm-4">
-						<?= $form->field($model, 'cc_exp_mo')->dropDownList(['01'=>'01 Jan','02'=>'02 Feb','03'=>'03 Mar','04'=>'04 Apr','05'=>'05 May','06'=>'06 Jun','07'=>'07 Jul','08'=>'08 Aug','09'=>'09 Sep','10'=>'10 Oct','11'=>'11 Nov','12'=>'12 Dec'],['style'=>'padding:2px; min-width: 20px;']) ?>
-					</div>
-					<div class="col-xs-5 col-sm-5">
-<?php 	$curYr = date('Y',strtotime(yii::$app->controller->getNowTime()));
-		$ccYear = range($curYr,$curYr+25);  ?>
-						<?= $form->field($model, 'cc_exp_yr')->dropDownList($ccYear,['style'=>'padding:2px;']) ?>
-					</div>
-					<div class="col-xs-3 col-sm-3">
-						<?= $form->field($model, 'cc_cvc')->textInput(['maxlength'=>true,'style'=>'padding:2px;']) ?>
-						<?= $form->field($model, 'cc_x_id')->hiddenInput()->label(false) ?>
-					</div>
-					<div class="col-xs-4 col-sm-4 form-group">
-						<?= Html::Button('<i class="fa fa-credit-card"> Process</i>', ['id'=>'badges-Process_CC','class' => 'btn btn-danger']), PHP_EOL ?>
-					</div>
-					<div class="col-xs-8 col-sm-8">
-						<p id="cc_info"> </p>
-					</div>
-				</div>
 				<div class="col-xs-12 col-sm-12">
                     <?= $form->field($model, 'sticker')->dropDownList((new backend\models\Stickers)->getlist(),['prompt'=>'Select Sticker']) ?>
                 </div>
@@ -406,7 +383,7 @@ $myPaymentList = backend\controllers\PaymentController::GetPaymentTypes($confPar
 	}
 
 	function ProcessSwipe(cleanUPC) {
-		var result = BadgeFormLogic.parseSwipe(cleanUPC, new Date().getFullYear());
+		var result = BadgeFormLogic.parseSwipe(cleanUPC);
 		if (result && result.type === 'license') {
 			var fields = {
 				firstName: 'badges-first_name',
@@ -420,10 +397,6 @@ $myPaymentList = backend\controllers\PaymentController::GetPaymentTypes($confPar
 			Object.keys(result.fields).forEach(function (key) {
 				document.getElementById(fields[key]).value = result.fields[key];
 			});
-		} else if (result && result.type === 'card') {
-			document.getElementById('badges-cc_num').value = result.fields.cardNumber;
-			document.getElementById('badges-cc_exp_mo').value = result.fields.expirationMonth;
-			document.getElementById('badges-cc_exp_yr').value = result.fields.expirationYear;
 		} else {
 			SwipeError(cleanUPC, 'b_v_b_f:461');
 		}

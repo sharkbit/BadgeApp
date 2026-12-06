@@ -23,11 +23,6 @@ class Badges extends \yii\db\ActiveRecord {
 	public $amt_due;
 	public $badge_fee;
 	public $cat;
-	public $cc_num;
-	public $cc_cvc;
-	public $cc_exp_mo;
-	public $cc_exp_yr;
-	public $cc_x_id;
 	public $club_name;
 	public $discounts;
 	public $item_name;
@@ -50,9 +45,9 @@ class Badges extends \yii\db\ActiveRecord {
 	public function rules() {
 		return [
 			[['first_name', 'last_name', 'address', 'city','club_name','state', 'zip', 'gender', 'mem_type', 'incep', 'expires','wt_date','discounts','amt_due','badge_fee','payment_method','wt_instru'], 'required'],
-			[['address', 'gender', 'qrcode','status','club_name','cc_num','cc_x_id'], 'string'],
+			[['address', 'gender', 'qrcode','status','club_name'], 'string'],
 			[['incep', 'expires', 'wt_date','prefix','suffix','ice_phone','ice_contact','remarks','payment_method','remarks_temp','created_at','updated_at','status', 'club_id'], 'safe'],
-			[['badge_number','zip','club_id', 'mem_type','sticker','cc_cvc','cc_exp_yr','cc_exp_mo','email_vrfy','yob'], 'integer'],
+			[['badge_number','zip','club_id', 'mem_type','sticker','email_vrfy','yob'], 'integer'],
 			[['badge_fee', 'discounts', 'amt_due'], 'number'],
 			[['prefix', 'suffix'], 'string', 'max' => 15],
 			['email', 'string', 'max' => 60],
@@ -111,10 +106,6 @@ class Badges extends \yii\db\ActiveRecord {
 			'membershipType.type'=>'Badge Type',
 			'status'=>'Account Status',
 			'amount_paid'=>'Paid Amount',
-			'cc_num'=>'Card Number',
-			'cc_cvc'=>'CVC',
-			'cc_exp_yr'=>'Exp Year',
-			'cc_exp_mo'=>'Exp Month' 
 		];
 	}
 

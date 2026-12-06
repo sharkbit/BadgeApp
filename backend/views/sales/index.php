@@ -49,9 +49,6 @@ if (isset($_REQUEST['badge'])) {
 	}
 } else {$guest_total=0;}
 
-$curYr = date('Y',strtotime(yii::$app->controller->getNowTime()));
-$ccYear = range($curYr,$curYr+25);
-
 echo $this->render('_view-tab-menu').PHP_EOL; ?>
 
 <?php $form = ActiveForm::begin([ 'id'=>'SalesForm' ]); ?>
@@ -116,51 +113,9 @@ echo $this->render('_view-tab-menu').PHP_EOL; ?>
 			<div class="help-block" ></div>
 			<div class="row">
 				<div class="col-sm-6">
-				<?php if($is_dev) {?>
-					Test Visa: 4159288888888882<br>Test ammounts:
-					<table>
-					<tr><td>$X.13 </td> <td> - Amount Error</td></tr>
-					<tr><td>$X.19 </td> <td> - Decline</td></tr>
-					<tr><td>$X.34 </td> <td> - Expired Card</td></tr>
-					<tr><td>$X.41 </td> <td> - Pick Up Card</td></tr>
-					<tr><td>$X.41 </td> <td> - Expired Card</td></tr>
-					</table>
-				<a href='https://developer.elavon.com/na/docs/commerce-sdk/1.0.0/test-cards' target=cc_number > Cards</a> -
-				<a href="https://developer.elavon.com/na/docs/viaconex/1.0.0/integration-guide/api_reference/cvv2_cvc2_cid_response" target=cc_info >Other Test Codes</a>
-				<?php } ?>
 				</div>
 				<div class="col-sm-6">
 				<?= $form->field($model, 'payment_method')->dropdownList($myList,['id'=>'sales-payment_method','class'=>'form-control','prompt'=>'Payment Type'])?>
-				<div id="paypal_form_div" style="display:none">
-					<?= Html::Button('<i class="fa fa-credit-card"> Pay using PayPal</i>', ['id'=>'sales-Process_paypal','class' => 'btn btn-primary']), PHP_EOL ?>
-
-				</div>
-				<div id="cc_form_div" style="display:none">
-
-					<div class="col-xs-12 col-sm-12">
-						<div class="help-block" ></div>
-						<?= $form->field($model, 'cc_num')->textInput(['id'=>'sales-cc_num']).PHP_EOL; ?>
-						</div>
-					<div class="col-xs-4 col-sm-4">
-						<div class="help-block" ></div>
-						<?= $form->field($model, 'cc_exp_mo')->dropDownList(['01'=>'01 Jan','02'=>'02 Feb','03'=>'03 Mar','04'=>'04 Apr','05'=>'05 May','06'=>'06 Jun','07'=>'07 Jul','08'=>'08 Aug','09'=>'09 Sep','10'=>'10 Oct','11'=>'11 Nov','12'=>'12 Dec'],['style'=>'padding:2px; min-width: 20px;']) ?>
-						</div>
-					<div class="col-xs-5 col-sm-5">
-						<div class="help-block" ></div>
-						<?= $form->field($model, 'cc_exp_yr')->dropDownList($ccYear,['style'=>'padding:2px;']) ?>
-					</div>
-					<div class="col-xs-3 col-sm-3">
-						<div class="help-block" ></div>
-						<?= $form->field($model, 'cc_cvc')->textInput(['style'=>'padding:2px;']).PHP_EOL; ?>
-						<?= $form->field($model, 'cc_x_id')->hiddenInput()->label(false).PHP_EOL; ?>
-					</div>
-					<div class="col-xs-4 col-sm-4 form-group">
-						<div class="help-block" ></div>
-						<?= Html::Button('<i class="fa fa-credit-card"> Process</i>', ['id'=>'sales-Process_CC','class' => 'btn btn-danger']), PHP_EOL ?>
-					</div>
-
-				</div>
-
 				<div class="col-xs-12">
 					<p id="cc_info"> </p>
 				</div>
@@ -306,94 +261,10 @@ echo $this->render('_view-tab-menu').PHP_EOL; ?>
         });
     };
 
-    document.getElementById('sales-cc_num').addEventListener('keyup',function(evt){
-        var ccnum = document.getElementById('sales-cc_num');
-        var charCode = (evt.which) ? evt.which : evt.keyCode;
-        ccnum.value = ccFormat(ccnum.value);
-    });
-
-	$("#sales-payment_method").change(function(e) {
-        var pay_meth = document.getElementById("sales-payment_method");
-        var selectedVal = pay_meth.options[pay_meth.selectedIndex].value;
-        if(selectedVal=="creditnow") {
-            $("#cc_form_div").show();
-			$("#paypal_form_div").hide();
-            $("#HideMySubmit").hide();
-		} else if (selectedVal=="paypal") {
-			$("#cc_form_div").hide();
-			$("#paypal_form_div").show();
-			$("#HideMySubmit").hide();
-        } else {
-            $("#cc_form_div").hide();
-			$("#paypal_form_div").hide();
-            $("#HideMySubmit").show();
-        }
-    });
-
     $("#sales-badge_number").change(function() {
         var sales_badge=$("#sales-badge_number").val();
         if (sales_badge) { getReporterName(sales_badge); }
     });
-
-	$("#sales-Process_CC").click(function(e) {
-		e.preventDefault();
-		 $("#sales-Process_CC").hide();
-		if ($("#sales-badge_number").val() > 0) {
-			$("p#cc_info").html("Processing...");
-
-			var formData = $("#SalesForm").serializeArray();
-			jQuery.ajax({
-				method: 'POST',
-				crossDomain: false,
-				data: formData,
-				dataType: 'json',
-				url: '<?=yii::$app->params['rootUrl']?>/payment/charge',
-				success: function(responseData, textStatus, jqXHR) {
-					if(responseData.status=="success") {
-						console.log(responseData);
-						if(responseData.message.status=="CAPTURED") {
-							$("p#cc_info").html( "Card Captured, Auth Code: "+ responseData.message.authCode);
-							$("#sales-cc_x_id").val(responseData.message.id);
-							$("#HideMySubmit").show();
-							$("#sales-cc_num").val(responseData.message.cardNum);
-						} else {
-							$("p#cc_info").html( "Card: "+ responseData.message);
-							$("#sales-Process_CC").show();
-						}
-					} else {
-						console.log("Data error " + JSON.stringify(responseData));
-						SwipeError(JSON.stringify(responseData.responseText),'b_v_s_i:367');
-						$("p#cc_info").html(responseData.message);
-						$("#sales-Process_CC").show();
-					}
-
-				},
-				error: function (responseData, textStatus, errorThrown) {
-					$("p#cc_info").html("PHP error:<br>"+responseData.message);
-                    SwipeError(JSON.stringify(responseData.responseText),'b_v_s_i:375');
-                    console.log("error "+ responseData.responseText);
-					$("#sales-Process_CC").show();
-				},
-			});
-		} else {
-			$("p#cc_info").html('Badge number issue!  If non-badge member, Please Check box for guest.');
-			$("#sales-Process_CC").show();
-		}
-		$("#sales-Process_CC").prop('disabled', false);
-	});
-
-	$("#sales-Process_paypal").click(function() {
-		document.getElementById("sales-Process_paypal").disabled=true;
-		if ($("#sales-badge_number").val() > 0) {
-			$("p#cc_info").html("Processing...");
-
-		form=document.getElementById('SalesForm');
-
-		} else {
-			$("p#cc_info").html('Badge number issue!  If non-badge member, Please Check box for guest.');
-		}
-		document.getElementById("sales-Process_paypal").disabled=false;
-	});
 
 	$('#sales-zip').keyup(function(e) {
         zipcode = $("#sales-zip").val();
@@ -555,21 +426,7 @@ echo $this->render('_view-tab-menu').PHP_EOL; ?>
 			}
 
 		}
-		else if (cleanUPC.match(/[Bb]\d{16}/g)) {  // Matched Credit Card!
-			console.log('Credit Card Scanned: ', cleanUPC);
-			var ccNum = cleanUPC.substring(1,17);
-			var fExp = cleanUPC.indexOf('^')+1;
-			var fExp = cleanUPC.indexOf('^',fExp)+1;
-			var ExpYr = cleanUPC.substring(fExp,fExp+2);
-			var ExpMo = cleanUPC.substring(fExp+2,fExp+4);
-			ccNum = ccFormat(ccNum);
-			console.log("Num: "+ccNum+" Exp Yr: "+ExpYr+" Exp Mo: "+ExpMo);
-			ExpYr = ExpYr - (new Date().getFullYear().toString().substr(-2));
-
-			document.getElementById("sales-cc_num").value = ccNum;
-			document.getElementById("sales-cc_exp_mo").value = ExpMo;
-			document.getElementById("sales-cc_exp_yr").value = ExpYr;
-		} else { SwipeError(cleanUPC,'b_v_s_i:579'); }
+		else { SwipeError(cleanUPC,'b_v_s_i:579'); }
 		cleanUPC = '';
 	};
 

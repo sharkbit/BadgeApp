@@ -104,10 +104,8 @@ class SalesController extends AdminController {
 
 			$this->processCart($model->cart);
 			if(isset($_REQUEST['id'])) { $g_id=$_REQUEST['id']; } else { $g_id=false; }
-			if($model->payment_method <> 'creditnow') {
 				$savercpt = new CardReceipt();
-				$model->cc_x_id = 'x'.rand(100000000,1000000000);
-				$savercpt->id = $model->cc_x_id;
+				$savercpt->id = 'x'.rand(100000000,1000000000);
 				$savercpt->badge_number = $model->badge_number;
 				$savercpt->tx_date = $this->getNowTime();
 				$savercpt->tx_type = $model->payment_method;
@@ -121,14 +119,9 @@ class SalesController extends AdminController {
 					yii::$app->controller->createLog(true, $_SESSION['user'], "Saved Rcpt','".$model->badge_number);
 					if($this->CheckGuest($model,$g_id)) {return $this->redirect(['/guest']);}
 					else {return $this->redirect(['purchases']);}
-					exit;
 				} else {
 					yii::$app->controller->createLog(false, 'trex_C_SC savercpt', var_export($savercpt->errors,true));
 				}
-			} elseif($model->payment_method == 'creditnow') {
-				if($this->CheckGuest($model,$g_id)) {return $this->redirect(['/guest']);}
-				else {return $this->redirect(['purchases']);}
-			}
 			Yii::$app->response->data .= "errerrrer!";
 			yii::$app->controller->createLog(true, 'trex_C_SC', var_export($model,true));
 			exit;
@@ -166,16 +159,6 @@ class SalesController extends AdminController {
 			}
 		}
 		return false;
-	}
-
-	public function actionInventory () {
-		$dataService = PaymentController::OAuth();
-		$confParams = Params::getParams();
-
-		return $this->render('inventory', [
-			'dataService' => $dataService,
-			'confParams' => $confParams
-		]);
 	}
 
 	public function actionPrintRcpt ($x_id, $badge_number=null) {  //Reciept Email or Print

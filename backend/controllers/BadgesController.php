@@ -85,26 +85,24 @@ class BadgesController extends AdminController {
 			$model->amount_due = $model->fee - $model->discount;
 
 			if($model->save()) {
-				if($model->cert_payment_type <> 'creditnow') {
-					$MyCart = ["item"=>$item->item,"sku"=> $item->sku,"ea"=>$item->price ,"qty"=>"1","price"=> $item->price ];
+				$MyCart = ["item"=>$item->item,"sku"=> $item->sku,"ea"=>$item->price ,"qty"=>"1","price"=> $item->price ];
 
-					$savercpt = new CardReceipt();
-					$model->cc_x_id = 'x'.rand(100000000,1000000000);
-					$savercpt->id = $model->cc_x_id;
-					$savercpt->badge_number = $model->badge_number;
-					$savercpt->tx_date = $this->getNowTime();
-					$savercpt->tx_type = $model->cert_payment_type;
-					$savercpt->amount = $model->cert_amount_due;
-					$badgeArray = Badges::find()->where(['badge_number' => $model->badge_number])->one();
-					$savercpt->name = $badgeArray->first_name.' '.$badgeArray->last_name;
-					$savercpt->cart = "[".json_encode($MyCart)."]";
-					$savercpt->cashier = $_SESSION['user'];
-					if(is_null($_SESSION['badge_number'])) {$savercpt->cashier_badge = 0;} else {$savercpt->cashier_badge = $_SESSION['badge_number'];}
-					if($savercpt->save()) {
-						yii::$app->controller->createLog(true, $_SESSION['user'], "Saved Rcpt','".$model->badge_number);
-					} else {
-						yii::$app->controller->createLog(false, 'trex_C_BC savercpt', var_export($savercpt->errors,true));
-					}
+				$savercpt = new CardReceipt();
+				$model->cc_x_id = 'x'.rand(100000000,1000000000);
+				$savercpt->id = $model->cc_x_id;
+				$savercpt->badge_number = $model->badge_number;
+				$savercpt->tx_date = $this->getNowTime();
+				$savercpt->tx_type = $model->cert_payment_type;
+				$savercpt->amount = $model->cert_amount_due;
+				$badgeArray = Badges::find()->where(['badge_number' => $model->badge_number])->one();
+				$savercpt->name = $badgeArray->first_name.' '.$badgeArray->last_name;
+				$savercpt->cart = "[".json_encode($MyCart)."]";
+				$savercpt->cashier = $_SESSION['user'];
+				if(is_null($_SESSION['badge_number'])) {$savercpt->cashier_badge = 0;} else {$savercpt->cashier_badge = $_SESSION['badge_number'];}
+				if($savercpt->save()) {
+					yii::$app->controller->createLog(true, $_SESSION['user'], "Saved Rcpt','".$model->badge_number);
+				} else {
+					yii::$app->controller->createLog(false, 'trex_C_BC savercpt', var_export($savercpt->errors,true));
 				}
 
 				$this->createLog($this->getNowTime(), $_SESSION['user'], "Certificate generated','".$membership_id);
@@ -531,7 +529,6 @@ class BadgesController extends AdminController {
 
 			$saved=$model->save();
 			if($saved) {
-				if($model->payment_method <> 'creditnow') {
 					$MyCart = ["item"=>$_POST['item_name'],"sku"=>$_POST['item_sku'],"ea"=>$model->badge_fee ,"qty"=>"1","price"=>$model->badge_fee ];
 					$MyCart = "[".rtrim( json_encode($MyCart),",")."]";
 					if(isset($_POST['cart'])) {
@@ -573,8 +570,6 @@ class BadgesController extends AdminController {
 					} else {
 						yii::$app->controller->createLog(false, 'trex_C_BC savercpt', var_export($savercpt->errors,true));
 					}
-				} else { $model->payment_method = 'credit';}
-
 				//Email Verify
 				yii::$app->controller->sendVerifyEmail($model->email,'new',$model);
 
@@ -1074,9 +1069,6 @@ class BadgesController extends AdminController {
 		if ($model->load(Yii::$app->request->post())) {
 			$this->expireBadgeSubcription($model->badge_number);
 
-			if ($model->payment_type=='creditnow') {
-				$model->payment_type = 'credit'; $needRecpt=false;
-			} else { $needRecpt=true; }
 			$wt_date_reIssue = null;
 			if($model->wt_date!='') {
 				$wt_date_reIssue = date('Y-m-d',strtotime($model->wt_date));
@@ -1117,7 +1109,6 @@ class BadgesController extends AdminController {
 			if($model->cc_x_id =='') {$model->cc_x_id = 'x'.rand(100000000,1000000000); }
 
 			if($model->save()) {
-				if($needRecpt) {
 					$MyCart = ["item"=>$_POST['item_name'],"sku"=>$_POST['item_sku'],"ea"=>$model->badge_fee ,"qty"=>"1","price"=>$model->badge_fee ];
 					$MyCart = "[".rtrim( json_encode($MyCart),",")."]";
 					if(isset($d_cart)) {
@@ -1143,8 +1134,6 @@ class BadgesController extends AdminController {
 					} else {
 						yii::$app->controller->createLog(false, 'trex_C_BC savercpt', var_export($savercpt->errors,true));
 					}
-				}
-
 				$badgeRecords->work_credits = (int)$badgeRecords->work_credits - (int)$model->redeemable_credit;
 				$badgeRecords->sticker = $model->sticker;
 				$badgeRecords->wt_date = $wt_date_reIssue !=null ? $wt_date_reIssue : $badgeRecords->wt_date;

@@ -35,7 +35,7 @@ class AdminController extends \yii\web\Controller {
 		'Report' => ['reports/index','reports/active-badges','reports/cio-report','reports/guest-report','reports/events-report'],
 		'Rso Report'=>['rso-rpt/current','rso-rpt/close_mod','rso-rpt/delete','rso-rpt/index','rso-rpt/print-todays-events','rso-rpt/remarks','rso-rpt/settings','rso-rpt/sticker','rso-rpt/update','rso-rpt/view','sticker/add','sticker/move','rso-rpt/sticker-update','rso-rpt/sticker-delete'],
 		'Rules'=> ['rules/index','rules/create','rules/update','rules/view'],
-		'sales' => ['payment/converge','payment/index','payment/inventory','sales/all','sales/create','sales/delete-sale','sales/delete','sales/index','sales/stock','sales/summary','sales/update','sales/inventory','sales/report'],
+		'sales' => ['sales/all','sales/create','sales/delete-sale','sales/delete','sales/index','sales/stock','sales/summary','sales/update','sales/report'],
 		'Site' => ['site/admin-menu','site/new-member','site/no-email','site/verify'],
 		'violations' => ['violations/all','violations/board','violations/create','violations/delete','violations/report','violations/stats','violations/update'],
 		'Work Credits'=>['work-credits/all','work-credits/approve','work-credits/update','work-credits/delete'],
@@ -174,7 +174,6 @@ class AdminController extends \yii\web\Controller {
 		'Guest' => ['guest/add','guest/addcredit','guest/check-badge-eligibility','guest/check-banned-name','guest/create','guest/index','guest/out','guest/sticky-form','guest/view'],
 		'membershiptype'=>['membership-type/fees-by-type'],
 		'help'=>['badges/help','sales/help','rso-rpt/help'],
-		'payments'=>['payment/charge'],
 		'sales' => ['sales/print-rcpt','sales/purchases'],
 		'Site' => ['site/index','site/error','site/log-error','site/logout','site/login','site/login-member','params/password'],
 		'violations' => ['violations/index','violations/view'],
@@ -182,7 +181,7 @@ class AdminController extends \yii\web\Controller {
 	];
 
 	public $noLogin = [
-		'noLogin' => ['badges/api-generate-renaval-fee', 'badges/api-request-family', 'badges/api-zip', 'badges/validate-address', 'badges/get-badge-name', 'badges/verify-email', 'calendar/list', 'calendar/rss', 'calendar/viewitem', 'clubs/badge-rosters', 'events/reg', 'guest/check-banned-name', 'mass-email/process', 'membership-type/fees-by-type', 'payment/charge', 'site/login', 'site/login-member', 'site/new-member', 'site/no-email', 'site/verify' ],
+		'noLogin' => ['badges/api-generate-renaval-fee', 'badges/api-request-family', 'badges/api-zip', 'badges/validate-address', 'badges/get-badge-name', 'badges/verify-email', 'calendar/list', 'calendar/rss', 'calendar/viewitem', 'clubs/badge-rosters', 'events/reg', 'guest/check-banned-name', 'mass-email/process', 'membership-type/fees-by-type', 'site/login', 'site/login-member', 'site/new-member', 'site/no-email', 'site/verify' ],
 		
 	];
 	

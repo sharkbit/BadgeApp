@@ -79,21 +79,6 @@
 		}).join(' ');
 	}
 
-	function formatCardNumber(value) {
-		const input = String(value).replace(/\D/g, '').substring(0, 16);
-		if (input.length < 5) {
-			return input;
-		}
-		if (input.length < 9) {
-			return input.substring(0, 4) + '-' + input.substring(4, 8);
-		}
-		if (input.length < 13) {
-			return input.substring(0, 4) + '-' + input.substring(4, 8) + '-' + input.substring(8, 12);
-		}
-		return input.substring(0, 4) + '-' + input.substring(4, 8) + '-'
-			+ input.substring(8, 12) + '-' + input.substring(12, 16);
-	}
-
 	function getDriverLicenseField(scan, tag) {
 		const marker = scan.indexOf(tag);
 		if (marker < 1) {
@@ -165,7 +150,7 @@
 		return values;
 	}
 
-	function parseSwipe(scan, currentYear) {
+	function parseSwipe(scan) {
 		if (typeof scan !== 'string') {
 			return null;
 		}
@@ -173,28 +158,7 @@
 			const fields = parseDriverLicense(scan);
 			return fields === null ? null : { type: 'license', fields: fields };
 		}
-
-		const cardMatch = scan.match(/[Bb]\d{16}/);
-		if (!cardMatch) {
-			return null;
-		}
-		const firstCaret = scan.indexOf('^', cardMatch.index);
-		const secondCaret = firstCaret < 0 ? -1 : scan.indexOf('^', firstCaret + 1);
-		if (secondCaret < 0 || scan.length < secondCaret + 5) {
-			return null;
-		}
-		const expiration = scan.substring(secondCaret + 1, secondCaret + 5);
-		const year = Number(expiration.substring(0, 2));
-		const month = expiration.substring(2, 4);
-		const currentYearShort = Number(String(currentYear).slice(-2));
-		return {
-			type: 'card',
-			fields: {
-				cardNumber: formatCardNumber(scan.substring(cardMatch.index + 1, cardMatch.index + 17)),
-				expirationMonth: month,
-				expirationYear: year - currentYearShort,
-			},
-		};
+		return null;
 	}
 
 	function validateRenewalFields(wtDate, instructor) {
@@ -228,20 +192,10 @@
 		return Boolean(testId && email && siteUrl && siteUrl.length > 1);
 	}
 
-	function getPaymentVisibility(paymentType) {
-		return {
-			showCardForm: paymentType === 'creditnow',
-			showAddButton: paymentType !== 'creditnow',
-			showOnlineSearch: paymentType === 'online',
-		};
-	}
-
 	return {
 		calculateCart: calculateCart,
 		canSearchCertification: canSearchCertification,
-		formatCardNumber: formatCardNumber,
 		getCertificationTestId: getCertificationTestId,
-		getPaymentVisibility: getPaymentVisibility,
 		getPrefillStickerIndex: getPrefillStickerIndex,
 		isAmountOverrideEditable: isAmountOverrideEditable,
 		normalizeZeroValue: normalizeZeroValue,
