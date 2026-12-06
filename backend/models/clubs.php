@@ -107,6 +107,8 @@ class Clubs extends \yii\db\ActiveRecord {
 			 }
 		}
 
+		asort($ClubList, SORT_NATURAL | SORT_FLAG_CASE);
+
 		return $ClubList;
     }
 

@@ -51,7 +51,7 @@ if (yii::$app->controller->hasPermission('calendar/all')) {
 		</div>
 		<div class="row">
 			<div class="col-xs-12 col-sm-7">
-				<?= $form->field($model, 'club')->dropDownList((new clubs)->getClubList(false,$Clubs_Viz,true), ['prompt'=>'select']).PHP_EOL; ?>
+				<?= $form->field($model, 'club')->dropDownList((new clubs)->getClubList(false,$Clubs_Viz,false), ['prompt'=>'select']).PHP_EOL; ?>
 			</div>
 		
 		</div>
