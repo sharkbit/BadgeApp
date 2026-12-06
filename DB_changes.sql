@@ -65,3 +65,6 @@ DROP COLUMN `usps_api`;
 ALTER TABLE `BadgeDB`.`user_privileges` 
 ADD COLUMN `up_is_default` INT NULL DEFAULT 0 AFTER `restricted`,
 ADD COLUMN `up_is_active` INT NULL DEFAULT 1 AFTER `up_is_default`;
+
+UPDATE `BadgeDB`.`user_privileges` SET `up_is_default` = '1' WHERE (`id` = '5');
+

@@ -8,7 +8,10 @@ use backend\models\Badges;
 use backend\models\agcEventStatus;
 use backend\models\agcFacility;
 use backend\models\clubs;
+use backend\models\BadgeToClubs;
+use backend\models\BadgeToRoles;
 use backend\models\Officers;
+use backend\models\Roles;
 use backend\models\search\AgcCalSearch;
 use yii\db\Query;
 use yii\filters\VerbFilter;
@@ -500,14 +503,87 @@ class CalendarController extends AdminController {
 		}
 	}
 
+	protected function isOnlyCioUser() {
+		$user = Yii::$app->user->identity;
+		if ($user === null) {
+			return false;
+		}
+
+		$assignedPrivileges = $user->privilege;
+		if (is_string($assignedPrivileges)) {
+			$assignedPrivileges = json_decode($assignedPrivileges, true);
+		}
+		if (!is_array($assignedPrivileges) || array_values($assignedPrivileges) !== $assignedPrivileges) {
+			throw new \UnexpectedValueException('User privileges must be stored as a JSON array.');
+		}
+
+		$hasCioPrivilege = false;
+		$hasOtherPrivileges = false;
+		foreach ($assignedPrivileges as $privilege) {
+			if ((!is_int($privilege) && !(is_string($privilege) && ctype_digit($privilege))) || (int)$privilege < 1) {
+				throw new \UnexpectedValueException('User privileges must contain positive integer IDs.');
+			}
+
+			if ($this->hasPermission('is/cio', (int)$privilege)) {
+				$hasCioPrivilege = true;
+			} else {
+				$hasOtherPrivileges = true;
+			}
+		}
+
+		$badgeNumber = (int)$user->badge_number;
+		$hasCioClubMembership = false;
+		$hasOfficerPermissions = false;
+		if ($badgeNumber > 0) {
+			$hasCioClubMembership = (new Query())
+				->from(['btc' => BadgeToClubs::tableName()])
+				->innerJoin(['club' => clubs::tableName()], 'club.club_id = btc.club_id')
+				->where([
+					'btc.badge_number' => $badgeNumber,
+					'club.is_club' => 0,
+					'club.status' => 0,
+				])
+				->exists();
+
+			$officerRoles = (new Query())
+				->select('role.r_privs')
+				->from(['btr' => BadgeToRoles::tableName()])
+				->innerJoin(['role' => Roles::tableName()], 'role.role_id = btr.role')
+				->where(['btr.badge_number' => $badgeNumber])
+				->column();
+
+			foreach ($officerRoles as $rolePrivileges) {
+				if ($rolePrivileges === null || trim((string)$rolePrivileges) === '') {
+					continue;
+				}
+
+				$rolePermissions = json_decode((string)$rolePrivileges, true);
+				if (!is_array($rolePermissions) || array_values($rolePermissions) !== $rolePermissions) {
+					throw new \UnexpectedValueException('Officer privileges must be stored as a JSON array.');
+				}
+				foreach ($rolePermissions as $permission) {
+					if (!is_string($permission)) {
+						throw new \UnexpectedValueException('Officer privileges must contain permission strings.');
+					}
+					$hasOfficerPermissions = true;
+					break 2;
+				}
+			}
+		}
+
+		return ($hasCioPrivilege || $hasCioClubMembership)
+			&& !$hasOtherPrivileges
+			&& !$hasOfficerPermissions;
+	}
+
 	public function actionGetEventTypes($event_club_id,$internal=false,$is_sel=false,$is_new_rec=false) {
 		$EventClub = (new clubs)::find()->where(['club_id'=>$event_club_id])->one();
 		if($EventClub) {
 			if ($internal) {$coll_a='event_status_id';$coll_b='name';} else {$coll_a='name';$coll_b='event_status_id';}
 			if(($EventClub->is_club=='1') || ($EventClub->is_club=='2')) {
-				if (array_intersect([1,2],$_SESSION['privilege'])) {	//if Root or admin
+				if (yii::$app->controller->hasPermission('events/type-all')) {	  //if Root or admin
 					$ary_event = ArrayHelper::map(agcEventStatus::find()->where(['active'=>1])->orderBy(['name'=>SORT_ASC])->asArray()->all(), $coll_a, $coll_b);
-				} elseif (array_intersect([11,15],$_SESSION['privilege'])) {	//if Chairmen or Shooting Bay
+				} elseif (yii::$app->controller->hasPermission('events/type-shoot')) {	//if Chairmen or Shooting Bay
 					$ary_event = ArrayHelper::map(agcEventStatus::find()->where(['active'=>1])->andwhere('event_status_id not in (4,11,12,18)')->orderBy(['name'=>SORT_ASC])->asArray()->all(), $coll_a, $coll_b);
 				} else {
 					$ary_event = ArrayHelper::map(agcEventStatus::find()->where(['active'=>1])->andwhere('event_status_id in (1,2,6,13,14,16,19)')->orderBy(['name'=>SORT_ASC])->asArray()->all(), $coll_a, $coll_b);
@@ -519,18 +595,12 @@ class CalendarController extends AdminController {
 			$ary_event=array(['-- no Sponsor --'=>0]);
 		}
 
-		$only_CIO=false; $checked_cnt=0;
-		foreach ($_SESSION['privilege'] as $priv_chk){
-			if (($priv_chk==8) && ($checked_cnt==0)) {$only_CIO=true; } else {$only_CIO=false; }
-			$checked_cnt++;
-		}
-
 		if ($internal) {
 			return $ary_event;
 		} else {
 			$myOpt='';
 			if ((!$is_sel) && ($is_new_rec)) {
-				if($only_CIO) {$is_sel = 4;} else {$is_sel=2;}
+				if($this->isOnlyCioUser()) {$is_sel = 4;} else {$is_sel=2;}
 			}
 			foreach($ary_event as $item => $key) {
 				if($key==$is_sel) {$isSel='Selected';} else {$isSel='';}

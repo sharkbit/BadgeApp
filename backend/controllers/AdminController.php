@@ -25,7 +25,7 @@ class AdminController extends \yii\web\Controller {
 		'Calendar' =>['calendar/all','calendar/bulkdelete','calendar/close','calendar/create','calendar/conflict','calendar/delete','calendar/get-event-types','calendar/inactive','calendar/index','calendar/merge-old-events','calendar/open-range','calendar/recheck-future-conflicts','calendar/recur','calendar/republish','calendar/shoot','calendar/showed','calendar/update','calendar/view'],
 		'CalSetup' => ['cal-setup/index','cal-setup/clubs','cal-setup/updateclu','cal-setup/facility','cal-setup/updatefac','cal-setup/rangestatus','cal-setup/updateran','cal-setup/eventstatus','cal-setup/updateeven'],
 		'Clubs' => ['clubs/roles','clubs/role-create','clubs/role-delete','clubs/role-update','clubs/officers','clubs/officers-create','clubs/officers-delete','clubs/officers-update','clubs/index','clubs/create','clubs/delete','clubs/update','clubs/view','clubs/badge-rosters'],
-		'Events' => ['events/approve','events/add-att','events/issue-credit','events/delete','events/index','events/reg','events/return','events/remove-att','events/view'],
+		'Events' => ['events/approve','events/add-att','events/issue-credit','events/delete','events/index','events/reg','events/return','events/remove-att','events/type-all','events/view'],
 		'Guest' => ['guest/all','guest/update','guest/stats','guest/delete'],
 		'MassEmail' => ['mass-email/create','mass-email/index','mass-email/update','mass-email/send','mass-email/process'],
 		'Membership Type'=>['membership-type/ajaxmoney-convert','membership-type/index','membership-type/create','membership-type/update','membership-type/delete-X','membership-type/view'],
@@ -48,7 +48,7 @@ class AdminController extends \yii\web\Controller {
 		'MassEmail' => ['mass-email/create','mass-email/index','mass-email/update','mass-email/send','mass-email/process'],
 		'Membership Type'=>['membership-type/ajaxmoney-convert','membership-type/index','membership-type/create','membership-type/update','membership-type/view'],
 		'Clubs' => ['clubs/roles','clubs/role-create','clubs/role-update','clubs/officers','clubs/officers-create','clubs/officers-delete','clubs/officers-update','clubs/index','clubs/create','clubs/update','clubs/view','clubs/badge-rosters'],
-		'Events' => ['events/approve','events/add-att','events/issue-credit','events/delete','events/index','events/reg','events/remove-att','events/update-director','events/view'],
+		'Events' => ['events/approve','events/add-att','events/issue-credit','events/delete','events/index','events/reg','events/remove-att','events/type-all','events/update-director','events/view'],
 		'Guest' => ['guest/all','guest/update','guest/delete','guest/stats'],
 		'Params' => ['params/discount','params/membershipstatus'],
 		'Privileges' => ['privileges/index','privileges/view'],
@@ -139,6 +139,7 @@ class AdminController extends \yii\web\Controller {
 		'Calendar' =>['calendar/create','calendar/index','calendar/conflict','calendar/get-event-types','calendar/inactive','calendar/open-range','calendar/update'],
 		'Events' => ['events/index','events/add-att','events/reg','events/view'],
 		'Guest' => ['guest/update'],
+		'Is' => ['is/cio'],
 	];
 
 	public $userPermission = [
@@ -154,13 +155,13 @@ class AdminController extends \yii\web\Controller {
 
 	public $chairmanPermission = [
 		'Calendar' => ['calendar/close','calendar/recur'],
-		'Events' => ['events/add-att','events/index','events/reg','events/return','events/view'],
+		'Events' => ['events/add-att','events/index','events/reg','events/return','events/type-shoot','events/view'],
 		'Work Credits'=>['work-credits/add'],
 	];
 
 	public $shootPermission = [
 		'Calendar' => ['calendar/all','calendar/shoot'],
-		'Events' => ['events/add-att','events/index','events/reg','events/view'],
+		'Events' => ['events/add-att','events/index','events/reg','events/type-shoot','events/view'],
 	];
 
 	public $eventDirector = [
@@ -470,7 +471,7 @@ class AdminController extends \yii\web\Controller {
 		$mon = date('m',strtotime(yii::$app->controller->getNowTime()));
 		if($param->log_rotate <> $mon) {
 			//Rotate Logs
-			$dir=Yii::getAlias('@webroot/');
+			$dir=Yii::getAlias('@webroot/files/logs/');
 			$yr = date('Y',strtotime(yii::$app->controller->getNowTime()));
 			if ($mon==1) { $log_mon=12; $yr=$yr-1; } else { $log_mon=$mon-1; }
 			$log_mon = str_pad($log_mon, 1, '0', STR_PAD_LEFT);
@@ -489,7 +490,7 @@ class AdminController extends \yii\web\Controller {
 	public function createLog($isEnabled, $username, $activity, $name='activity') {
 		$param = Params::getParams();
 		if(($isEnabled) || (Yii::$app->params['env']=='dev')) {
-			$root = Yii::getAlias('@webroot/'.$name.'_logs.txt');
+			$root = Yii::getAlias('@webroot/files/logs/'.$name.'_logs.txt');
 			$fp = fopen($root, 'a');
 			fwrite($fp, "['".yii::$app->controller->getNowTime()."','".$username."','".$activity."']\r\n");
 			fclose($fp);
@@ -499,7 +500,7 @@ class AdminController extends \yii\web\Controller {
 	public function createCalLog($isEnabled, $username, $activity) {
 		$param = Params::getParams();
 		if(($isEnabled) || (Yii::$app->params['env']=='dev')) {
-			$root = Yii::getAlias('@webroot/calendar_logs.txt');
+			$root = Yii::getAlias('@webroot/files/logs/calendar_logs.txt');
 			$fp = fopen($root, 'a');
 			fwrite($fp, "['".yii::$app->controller->getNowTime()."','".$username."','".$activity."']\r\n");
 			fclose($fp);
@@ -509,7 +510,7 @@ class AdminController extends \yii\web\Controller {
 	public function createEmailLog($isEnabled, $username, $activity) {
 		$param = Params::getParams();
 		if(($isEnabled) || (Yii::$app->params['env']=='dev')) {
-			$root = Yii::getAlias('@webroot/email_logs.txt');
+			$root = Yii::getAlias('@webroot/files/logs/email_logs.txt');
 			$fp = fopen($root, 'a');
 			fwrite($fp, "['".yii::$app->controller->getNowTime()."','".$username."','".$activity."']\r\n");
 			fclose($fp);
@@ -517,7 +518,7 @@ class AdminController extends \yii\web\Controller {
 	}
 
 	public function createJavaLog($PageLoc, $activity, $username) {
-		$root = Yii::getAlias('@webroot/java_logs.txt');
+		$root = Yii::getAlias('@webroot/files/logs/java_logs.txt');
 		$fp = fopen($root, 'a');
 		fwrite($fp, "['".yii::$app->controller->getNowTime()."','".$PageLoc."','".$activity."','".$username."']\r\n");
 		fclose($fp);

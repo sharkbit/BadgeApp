@@ -12,6 +12,11 @@ Yii::setAlias('@backend', $root . '/backend');
 
 class CalendarControllerTestDouble extends \backend\controllers\CalendarController
 {
+	public function isOnlyCioUserForTest()
+	{
+		return $this->isOnlyCioUser();
+	}
+
 	public function getNowTime($offset = null)
 	{
 		return date('Y-m-d H:i:s');
@@ -24,6 +29,10 @@ class CalendarControllerTestDouble extends \backend\controllers\CalendarControll
 
 	public function hasPermission($event, $id = null)
 	{
+		if ($id !== null) {
+			return parent::hasPermission($event, $id);
+		}
+
 		return true;
 	}
 
@@ -55,6 +64,7 @@ $app = new yii\web\Application([
 		],
 		'response' => ['class' => yii\web\Response::class],
 		'session' => ['class' => yii\web\Session::class],
+		'user' => ['identityClass' => \common\models\User::class],
 		'urlManager' => [
 			'class' => yii\web\UrlManager::class,
 			'hostInfo' => 'https://calendar.test',
@@ -106,7 +116,10 @@ $eventPrefix = 'CalendarControllerTest-' . $suffix . '-';
 $eventIds = [];
 $legacyIds = [];
 $clubId = null;
+$cioClubId = null;
 $facilityId = null;
+$officerRoleIds = [];
+$officerBadgeNumber = random_int(800000000, 900000000);
 $statusId = 1900;
 
 try {
@@ -117,6 +130,18 @@ try {
 		'is_club' => 1,
 	])->execute();
 	$clubId = (int)$db->getLastInsertID();
+
+	$db->createCommand()->insert('clubs', [
+		'club_name' => 'CIO Test ' . $suffix,
+		'short_name' => 'CIO' . substr($suffix, 0, 4),
+		'status' => 0,
+		'is_club' => 0,
+	])->execute();
+	$cioClubId = (int)$db->getLastInsertID();
+	$db->createCommand()->insert('badge_to_club', [
+		'badge_number' => $officerBadgeNumber,
+		'club_id' => $cioClubId,
+	])->execute();
 
 	$facilityId = $db->createCommand()->insert('cal_facilities', [
 		'name' => 'Calendar Test ' . $suffix,
@@ -377,8 +402,61 @@ try {
 		'actionShowed records event attendance.'
 	);
 
+	$cioAuthPrivilegeId = 8;
+	$otherAuthPrivilegeId = 2;
+	$_SESSION['privilege'] = [$otherAuthPrivilegeId];
+	$identity = new \common\models\User();
+	$identity->privilege = json_encode([$cioAuthPrivilegeId]);
+	$identity->badge_number = null;
+	Yii::$app->user->setIdentity($identity);
+	$assert(
+		$controller->hasPermission('is/cio', $cioAuthPrivilegeId)
+			&& $controller->isOnlyCioUserForTest(),
+		'Only the auth privilege granting is/cio qualifies as CIO without relying on session privileges.'
+	);
+
+	$identity->privilege = json_encode([$cioAuthPrivilegeId, $otherAuthPrivilegeId]);
+	$assert(
+		!$controller->isOnlyCioUserForTest(),
+		'An additional auth privilege prevents the user from being treated as only CIO.'
+	);
+
+	$identity->privilege = '[]';
+	$identity->badge_number = $officerBadgeNumber;
+	$assert(
+		$controller->isOnlyCioUserForTest(),
+		'Membership in an active is_club=0 club qualifies the member as CIO.'
+	);
+
+	$db->createCommand()->insert('roles', [
+		'role_name' => 'Calendar Test Empty Role ' . $suffix,
+		'disp_order' => 99,
+		'r_privs' => '[]',
+	])->execute();
+	$officerRoleIds[] = (int)$db->getLastInsertID();
+	$db->createCommand()->insert('roles', [
+		'role_name' => 'Calendar Test Permission Role ' . $suffix,
+		'disp_order' => 100,
+		'r_privs' => '["events/view"]',
+	])->execute();
+	$officerRoleIds[] = (int)$db->getLastInsertID();
+	$db->createCommand()->insert('badge_to_role', [
+		'badge_number' => $officerBadgeNumber,
+		'role' => $officerRoleIds[0],
+		'club' => $clubId,
+	])->execute();
+	$db->createCommand()->insert('badge_to_role', [
+		'badge_number' => $officerBadgeNumber,
+		'role' => $officerRoleIds[1],
+		'club' => $clubId,
+	])->execute();
+	$assert(
+		!$controller->isOnlyCioUserForTest(),
+		'Officer permissions from any assigned position prevent only-CIO classification.'
+	);
+	Yii::$app->user->setIdentity(null);
+
 	$clubModelId = $clubId;
-	$_SESSION['privilege'] = [1];
 	$eventTypes = $controller->actionGetEventTypes($clubModelId, true);
 	$assert(
 		isset($eventTypes[$statusId]) && $eventTypes[$statusId] === 'Calendar Test ' . $suffix,
@@ -703,6 +781,17 @@ try {
 	}
 	if ($facilityId) {
 		$db->createCommand()->delete('cal_facilities', ['facility_id' => $facilityId])->execute();
+	}
+	if ($cioClubId) {
+		$db->createCommand()->delete('badge_to_club', [
+			'badge_number' => $officerBadgeNumber,
+			'club_id' => $cioClubId,
+		])->execute();
+		$db->createCommand()->delete('clubs', ['club_id' => $cioClubId])->execute();
+	}
+	$db->createCommand()->delete('badge_to_role', ['badge_number' => $officerBadgeNumber])->execute();
+	if ($officerRoleIds) {
+		$db->createCommand()->delete('roles', ['role_id' => $officerRoleIds])->execute();
 	}
 	if (isset($laneFacilityId) && $laneFacilityId) {
 		$db->createCommand()->delete('cal_facilities', ['facility_id' => $laneFacilityId])->execute();
