@@ -190,7 +190,7 @@ $eventAttendee = new Event_Att();
 				ExportMenu::FORMAT_HTML => false,
 				ExportMenu::FORMAT_EXCEL => false,
 				ExportMenu::FORMAT_EXCEL_X => false,
-				//ExportMenu::FORMAT_PDF => false
+				ExportMenu::FORMAT_PDF => false
 			]
 		]);?>
 		</div>
